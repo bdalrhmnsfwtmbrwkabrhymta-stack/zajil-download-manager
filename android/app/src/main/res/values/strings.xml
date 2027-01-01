@@ -2,7 +2,7 @@
 <!-- العربية هي لغة زاجِل الأولى (ADR-0012): هذه النصوص الافتراضية، والإنجليزية في values-en. -->
 <resources>
     <string name="app_name">رسالة</string>
-    <string name="site_abdo">التقني عبد الرحمن صفوت</string>
+    <string name="site_abdo">إلكترو تقني</string>
     <string name="credit_developer">من تطوير عبد الرحمن صفوت عطا</string>
     <string name="welcome_title">أهلاً بالمطور عبد الرحمن</string>
     <string name="welcome_body">من تطوير عبد الرحمن صفوت عطا. رسالة بينزّل الفيديوهات والملفات اللي بتفتحها.</string>
