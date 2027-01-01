@@ -1,6 +1,6 @@
 name: android-test-apk
 
-# أيقونة المصمم + شاشة الترحيب داخلين في البناء (2027-01-01). إصلاح مقاس قناع الدائرة.
+# أيقونة المصمم + شاشة الترحيب داخلين في البناء (2027-01-01). الأيقونة المصححة من المصمم (192 + مدوّرة 192 + تكيفية 432).
 
 # نسخة تجريبية للاختبار: يبني APK **debug** موقّع بمفتاح debug (يتثبت مباشرة)،
 # ويرفعه على إصدار (release) في المستودع عشان يتنزّل من لينك مباشر.
@@ -69,36 +69,31 @@ jobs:
           set -euo pipefail
           A=android/app/artwork
           RES=android/app/src/main/res
-          base64 -d "$A/ic_launcher.b64" > /tmp/icon.webp
-          base64 -d "$A/ic_launcher_foreground.b64" > /tmp/fg.webp
+          cat "$A/sq192.b64.p1" "$A/sq192.b64.p2" | base64 -d > /tmp/sq192.png
+          base64 -d "$A/rd192.b64.p1" > /tmp/rd192.png
+          cat "$A/fg432.b64.p1" "$A/fg432.b64.p2" "$A/fg432.b64.p3" | base64 -d > /tmp/fg432.png
+          base64 -d "$A/bg432.b64.p1" > /tmp/bg432.png
           cat "$A/welcome.1.b64" "$A/welcome.2.b64" | base64 -d > /tmp/welcome.webp
           python3 -m pip install --quiet --disable-pip-version-check pillow
           mkdir -p "$RES/drawable-nodpi" "$RES/mipmap-anydpi-v26"
-          rm -f "$RES/drawable/ic_launcher_foreground.xml" "$RES/drawable/ic_launcher_monochrome.xml"
+          rm -f "$RES/drawable/ic_launcher_foreground.xml" "$RES/drawable/ic_launcher_monochrome.xml" "$RES/drawable/ic_launcher_background.xml"
           python3 - <<'PYEOF'
-          from PIL import Image, ImageDraw
+          from PIL import Image
           import os
           RES = 'android/app/src/main/res'
-          icon = Image.open('/tmp/icon.webp').convert('RGB')
-          for d, px in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)):
+          DENS = (('xxxhdpi', 192), ('xxhdpi', 144), ('xhdpi', 96), ('hdpi', 72), ('mdpi', 48))
+          square = Image.open('/tmp/sq192.png').convert('RGB')
+          round_ = Image.open('/tmp/rd192.png').convert('RGBA')
+          for d, px in DENS:
               out = f'{RES}/mipmap-{d}'
               os.makedirs(out, exist_ok=True)
-              icon.resize((px, px), Image.LANCZOS).save(f'{out}/ic_launcher.png')
-              mask = Image.new('L', (px * 4, px * 4), 0)
-              ImageDraw.Draw(mask).ellipse((0, 0, px * 4 - 1, px * 4 - 1), fill=255)
-              rnd = icon.resize((px, px), Image.LANCZOS).convert('RGBA')
-              rnd.putalpha(mask.resize((px, px), Image.LANCZOS))
-              rnd.save(f'{out}/ic_launcher_round.png')
-          Image.open('/tmp/fg.webp').convert('RGBA').save(f'{RES}/drawable-nodpi/ic_launcher_foreground.png')
+              square.resize((px, px), Image.LANCZOS).save(f'{out}/ic_launcher.png')
+              round_.resize((px, px), Image.LANCZOS).save(f'{out}/ic_launcher_round.png')
+          Image.open('/tmp/fg432.png').convert('RGBA').save(f'{RES}/drawable-nodpi/ic_launcher_foreground.png')
+          Image.open('/tmp/bg432.png').convert('RGB').save(f'{RES}/drawable/ic_launcher_background.png')
           Image.open('/tmp/welcome.webp').convert('RGB').save(f'{RES}/drawable-nodpi/rassala_welcome.webp', 'WEBP', quality=88, method=6)
           print('icons + welcome written')
           PYEOF
-          cat > "$RES/drawable/ic_launcher_background.xml" <<'XMLEOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#010C2A" />
-          </shape>
-          XMLEOF
           cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'XMLEOF'
           <?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
@@ -107,7 +102,7 @@ jobs:
           </adaptive-icon>
           XMLEOF
           cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
-          ls -l "$RES"/mipmap-*/ic_launcher.png "$RES"/drawable-nodpi/
+          ls -l "$RES"/mipmap-*/ic_launcher*.png "$RES"/drawable-nodpi/
 
       - name: Build the debug APK
         working-directory: android
