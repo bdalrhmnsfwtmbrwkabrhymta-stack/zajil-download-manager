@@ -11,8 +11,8 @@ object ShortcutPresets {
     /** Raised whenever the presets change, so a stored home list follows them once. */
     const val VERSION = 4
 
-    /** The owner's own YouTube channel (owner's request, 2027-01-01), from presets version 4. */
-    const val ABDO_CHANNEL = "https://www.youtube.com/@ElectroTechniAbdo"
+    /** The owner's own YouTube channel «إلكترو تقني» (owner's request, 2027-01-01), from presets version 4. */
+    const val OWNER_CHANNEL = "https://www.youtube.com/@ElectroTaqani"
 
     /**
      * Presets the app no longer has, by the version that dropped them
