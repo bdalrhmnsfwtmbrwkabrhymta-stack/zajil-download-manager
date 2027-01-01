@@ -6,17 +6,22 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -41,8 +46,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -87,7 +94,7 @@ fun ZajilScreen(
     var protecting by rememberSaveable { mutableStateOf(false) }
     val page by browser.page.collectAsStateWithLifecycle()
     val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottom = PaddingValues(bottom = BAR_SPACE + nav)
+    val bottom = PaddingValues(bottom = BAR_SPACE + nav + 22.dp)
 
     // Back from another section: the downloads.
     BackHandler(enabled = tab != Tab.Downloads) { tab = Tab.Downloads }
@@ -123,18 +130,45 @@ fun ZajilScreen(
         }
         // The browser's page has its own bar; the screens opened from a section have none.
         if (!protecting && shown == null && !(tab == Tab.Browse && page != null)) {
-            BottomBar(
-                tab,
-                onTab = {
-                    tab = it
-                    all = null
-                },
-                onAdd = onNewLink,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(start = 14.dp, end = 14.dp, bottom = 14.dp + nav),
-            )
+            // الشريط ومعاه سطر المطوّر تحته (طلب المالك، 2027-01-01): سطر
+            // صغير ثابت في آخر الشاشة، مش بيتحرك مع السكرول.
+            Column(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 6.dp + nav),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                BottomBar(
+                    tab,
+                    onTab = {
+                        tab = it
+                        all = null
+                    },
+                    onAdd = onNewLink,
+                    modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 4.dp),
+                )
+                DeveloperCredit()
+            }
         }
     }
     if (signIns) SignInsSheet(browser, onDismiss = { signIns = false })
+}
+
+/**
+ * «</> عبد الرحمن صفوت عطا»: سطر المطوّر آخر الشاشة، صغير وهادي وثابت
+ * (طلب المالك، 2027-01-01).
+ */
+@Composable
+private fun DeveloperCredit() {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ZText("</>", size = 11.sp, color = Z.colors.muted, weight = FontWeight.Bold)
+        Spacer(Modifier.width(6.dp))
+        ZText(stringResource(R.string.credit_developer_name), size = 11.sp, color = Z.colors.muted)
+    }
 }
 
 /**
