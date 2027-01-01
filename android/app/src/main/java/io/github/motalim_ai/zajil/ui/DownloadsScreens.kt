@@ -590,7 +590,7 @@ fun DetailsScreen(id: Long, actions: DownloadActions, onBack: () -> Unit) {
             ZCard {
                 InfoRow(LineIcon.Link, stringResource(R.string.source), hostOf(download.page ?: download.url))
                 RowLine()
-                val base = prefs.saveTree?.let(Publisher::shownTree) ?: "Download/Zajil"
+                val base = prefs.saveTree?.let(Publisher::shownTree) ?: "Download/Rassala"
                 InfoRow(LineIcon.Folder, stringResource(R.string.save_place), listOfNotNull(base, download.folder).joinToString("/"))
                 if (download.status != Status.Done) {
                     RowLine()
@@ -686,4 +686,3 @@ private fun Bottom(download: Download, actions: DownloadActions, onBack: () -> U
         )
     }
 }
-
