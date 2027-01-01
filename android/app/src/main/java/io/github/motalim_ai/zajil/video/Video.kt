@@ -141,7 +141,16 @@ enum class Container(val ext: String, val mime: String) {
  * sound; or one whole file ([audio] null: [video] has both, or an HLS
  * playlist yt-dlp downloads).
  */
-data class Picked(val video: Format?, val audio: Format?, val container: Container) {
+data class Picked(
+    val video: Format?,
+    val audio: Format?,
+    val container: Container,
+    /**
+     * الصفحة مفيهاش صوت لوحده (تيك توك): الملف اللي هينزل فيه صورة وصوت،
+     * والتطبيق بيسحب منه الصوت بعد التنزيل (طلب المستخدم، 2027-01-01).
+     */
+    val extractAudio: Boolean = false,
+) {
     val size: Long? get() = listOfNotNull(video, audio).map { it.size }.let { sizes ->
         if (sizes.isEmpty() || sizes.any { it == null }) null else sizes.sumOf { it!! }
     }
@@ -164,18 +173,10 @@ object VideoChoice {
         else -> null
     }
 
-    /**
-     * A sound that goes into [container] as it is. The extension counts too:
-     * TikTok lists its AAC sound as ext «mp4» with no «mp4a» codec name, and
-     * requiring the codec name alone left «صوت فقط» with no choice at all —
-     * a red «لا توجد هذه الجودة بهذا الصوت» and a dead button (owner's
-     * report, 2027-01-01). An mp3-only sound fits neither, so it is not
-     * offered: no row, no error.
-     */
     private fun fits(f: Format, container: Container): Boolean = when {
         !f.hasAudio || f.hasVideo || f.hasDrm || f.hls -> false
-        container == Container.Webm -> f.acodec?.startsWith("opus") == true || f.ext == "webm"
-        else -> f.acodec?.startsWith("mp4a") == true || f.ext == "m4a" || f.ext == "mp4"
+        container == Container.Webm -> f.acodec!!.startsWith("opus")
+        else -> f.acodec!!.startsWith("mp4a")
     }
 
     /**
@@ -211,12 +212,7 @@ object VideoChoice {
     }
 
     /** «Sound only» can be offered: the page has a sound alone. */
-    /**
-     * «صوت فقط» بيتعرض لكل فيديو فيه صوت (طلب المستخدم، 2027-01-01): الفلتر
-     * القديم اللي كان بيمنع التاب هو اللي خلا تيك توك يبقى بلا اختيار صوت.
-     * لو الصفحة معندهاش stream صوت لوحده، المحرك بيفصل الصوت من الملف الكامل.
-     */
-    fun hasSoundOnly(info: VideoInfo) = info.formats.any { it.hasAudio }
+    fun hasSoundOnly(info: VideoInfo) = info.formats.any { it.hasAudio && !it.hasVideo && !it.hasDrm && !it.hls }
 
     /**
      * The sounds offered: the video's own first, then the dubbed ones by
@@ -248,8 +244,15 @@ object VideoChoice {
     ): Picked? {
         val audios = info.formats.filter { it.hasAudio && !it.hasVideo && !it.hls && it.matches(sound, info) }
         if (height == null) {
-            val audio = audios.filter { fits(it, audioAs) }.maxWithOrNull(bestSound) ?: return null
-            return Picked(null, audio, audioAs)
+            val fitting = audios.filter { fits(it, audioAs) }
+            val audio = fitting.maxWithOrNull(bestSound)
+            if (audio != null) return Picked(null, audio, audioAs)
+            // مفيش صوت منفصل خالص (تيك توك): ننزّل أعلى ملف كامل وبعدين
+            // نسحب منه التراك الصوتي بـMediaExtractor — بدون إعادة ترميز.
+            val whole = wholes(info)
+                .sortedWith(compareBy<Format> { if (it.ext == "mp4") 1 else 0 }.thenBy { it.height ?: 0 }.thenBy { it.size ?: 0 })
+                .lastOrNull() ?: return null
+            return Picked(whole, null, containerOf(whole.ext), extractAudio = true)
         }
         val videos = info.formats.filter { it.height == height && muxable(it) != null }
             // H.264 in MP4 first: every player plays it. A direct file before
