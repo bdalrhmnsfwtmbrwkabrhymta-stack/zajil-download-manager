@@ -17,7 +17,14 @@ object Https {
     class TooLong : IOException("longer than allowed")
 
     /** At most [max] bytes; null if there is no such file (404). */
-    fun bytes(url: String, max: Int): ByteArray? = open(url) { connection ->
+    fun bytes(url: String, max: Int): ByteArray? = bytes(url, max, CONNECT_MS, READ_MS)
+
+    /**
+     * The same with the caller's own timeouts: the server the owner runs is
+     * asked with a short one, so a server that does not answer never holds
+     * the app's opening.
+     */
+    fun bytes(url: String, max: Int, connectMs: Int, readMs: Int): ByteArray? = open(url, connectMs, readMs) { connection ->
         connection.inputStream.use { input ->
             val out = ByteArrayOutputStream()
             val buffer = ByteArray(64 * 1024)
@@ -59,11 +66,19 @@ object Https {
 
     private fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it) }
 
-    private fun <T> open(url: String, read: (HttpURLConnection) -> T): T? {
+    private const val CONNECT_MS = 20_000
+    private const val READ_MS = 30_000
+
+    private fun <T> open(
+        url: String,
+        connectMs: Int = CONNECT_MS,
+        readMs: Int = READ_MS,
+        read: (HttpURLConnection) -> T,
+    ): T? {
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
-            connection.connectTimeout = 20_000
-            connection.readTimeout = 30_000
+            connection.connectTimeout = connectMs
+            connection.readTimeout = readMs
             if (connection.responseCode == HttpURLConnection.HTTP_NOT_FOUND) return null
             if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${connection.responseCode}")
             return read(connection)
