@@ -164,10 +164,18 @@ object VideoChoice {
         else -> null
     }
 
+    /**
+     * A sound that goes into [container] as it is. The extension counts too:
+     * TikTok lists its AAC sound as ext «mp4» with no «mp4a» codec name, and
+     * requiring the codec name alone left «صوت فقط» with no choice at all —
+     * a red «لا توجد هذه الجودة بهذا الصوت» and a dead button (owner's
+     * report, 2027-01-01). An mp3-only sound fits neither, so it is not
+     * offered: no row, no error.
+     */
     private fun fits(f: Format, container: Container): Boolean = when {
         !f.hasAudio || f.hasVideo || f.hasDrm || f.hls -> false
-        container == Container.Webm -> f.acodec!!.startsWith("opus")
-        else -> f.acodec!!.startsWith("mp4a")
+        container == Container.Webm -> f.acodec?.startsWith("opus") == true || f.ext == "webm"
+        else -> f.acodec?.startsWith("mp4a") == true || f.ext == "m4a" || f.ext == "mp4"
     }
 
     /**
@@ -203,7 +211,9 @@ object VideoChoice {
     }
 
     /** «Sound only» can be offered: the page has a sound alone. */
-    fun hasSoundOnly(info: VideoInfo) = info.formats.any { it.hasAudio && !it.hasVideo && !it.hasDrm && !it.hls }
+    fun hasSoundOnly(info: VideoInfo) = info.formats.any {
+        fits(it, Container.M4a) || fits(it, Container.Webm)
+    }
 
     /**
      * The sounds offered: the video's own first, then the dubbed ones by
