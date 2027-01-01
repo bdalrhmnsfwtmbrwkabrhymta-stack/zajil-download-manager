@@ -51,17 +51,6 @@ jobs:
             "ndk;$NDK_VERSION" "platforms;android-37.0" "build-tools;37.0.0" >/dev/null
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
-      - name: Build the debug APK
-        working-directory: android
-        run: ./gradlew --no-daemon assembleDebug -Pzajil.buildPython="$(which python3.13)"
-
-      - name: The APK
-        run: |
-          set -euo pipefail
-          ls -l android/app/build/outputs/apk/debug/
-          cp android/app/build/outputs/apk/debug/*.apk rassala-debug.apk
-          sha256sum rassala-debug.apk
-
       - name: أفتار قناة المطور (أصل في الـAPK من ملف في المستودع)
         run: |
           set -euo pipefail
@@ -72,6 +61,17 @@ jobs:
             > android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg
           file android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg
           sha256sum android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg
+
+      - name: Build the debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug -Pzajil.buildPython="$(which python3.13)"
+
+      - name: The APK
+        run: |
+          set -euo pipefail
+          ls -l android/app/build/outputs/apk/debug/
+          cp android/app/build/outputs/apk/debug/*.apk rassala-debug.apk
+          sha256sum rassala-debug.apk
 
       - name: Publish a release with the APK
         env:
