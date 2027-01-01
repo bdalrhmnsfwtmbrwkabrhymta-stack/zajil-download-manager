@@ -208,7 +208,11 @@ private fun Choice(
 
     if (sounds.isNotEmpty()) SoundRow(sounds, sound) { sound = it }
 
-    if (picked == null) ZText(stringResource(R.string.video_no_pair), size = 12.5.sp, color = c.red)
+    if (picked?.extractAudio == true) {
+        ZText(stringResource(R.string.video_audio_from_video), size = 12.5.sp, color = c.green)
+    } else if (picked == null) {
+        ZText(stringResource(R.string.video_no_pair), size = 12.5.sp, color = c.red)
+    }
 
     val label = if (height == null) audioLabel(audioAs) else qualityLabel(height)
     val choice = listOfNotNull(label, sound?.takeIf { sounds.size > 1 }?.let { soundLabel(it) }).joinToString(" · ")
