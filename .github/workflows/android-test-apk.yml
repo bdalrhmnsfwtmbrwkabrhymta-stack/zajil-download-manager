@@ -1,6 +1,6 @@
 name: android-test-apk
 
-# أيقونة المصمم + شاشة الترحيب داخلين في البناء (2027-01-01).
+# أيقونة المصمم + شاشة الترحيب داخلين في البناء (2027-01-01). إصلاح مقاس قناع الدائرة.
 
 # نسخة تجريبية للاختبار: يبني APK **debug** موقّع بمفتاح debug (يتثبت مباشرة)،
 # ويرفعه على إصدار (release) في المستودع عشان يتنزّل من لينك مباشر.
@@ -86,7 +86,7 @@ jobs:
               icon.resize((px, px), Image.LANCZOS).save(f'{out}/ic_launcher.png')
               mask = Image.new('L', (px * 4, px * 4), 0)
               ImageDraw.Draw(mask).ellipse((0, 0, px * 4 - 1, px * 4 - 1), fill=255)
-              rnd = icon.resize((px * 4, px * 4), Image.LANCZOS).convert('RGBA')
+              rnd = icon.resize((px, px), Image.LANCZOS).convert('RGBA')
               rnd.putalpha(mask.resize((px, px), Image.LANCZOS))
               rnd.save(f'{out}/ic_launcher_round.png')
           Image.open('/tmp/fg.webp').convert('RGBA').save(f'{RES}/drawable-nodpi/ic_launcher_foreground.png')
