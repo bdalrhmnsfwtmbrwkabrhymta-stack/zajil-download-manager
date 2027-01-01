@@ -179,6 +179,13 @@ fun SettingsScreen(bottomPadding: PaddingValues, browser: BrowserController, onS
             )
         }
         Group(stringResource(R.string.group_about)) {
+            // Owner's request (2027-01-01): the developer's name in the settings.
+            SettingRow(
+                stringResource(R.string.credit_developer),
+                icon = LineIcon.Info,
+                chevron = false,
+            )
+            RowLine()
             AppUpdateRows()
         }
         Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp)) { PromiseNote() }
@@ -359,4 +366,3 @@ private fun releaseFolder(context: Context, tree: String) {
         )
     }
 }
-
