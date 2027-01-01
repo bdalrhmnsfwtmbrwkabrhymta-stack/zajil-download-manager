@@ -51,12 +51,6 @@ android {
         // The engine is built for arm64-v8a only for now (ADR-0012,
         // section 9; armeabi-v7a comes before A5).
         ndk { abiFilters += listOf("arm64-v8a") }
-        // نسخة اختبار للمحاكي (طلب المالك، 2027-01-01): ABI إضافي من خاصية
-        // gradle. من غير الخاصية مفيش أي تغيير — البيلد اللي بيوصل للمستخدم
-        // بيفضل arm64-v8a لوحده.
-        providers.gradleProperty("zajil.testAbi").orNull?.let { extra ->
-            ndk { abiFilters += extra.split(",").map { it.trim() } }
-        }
         // The signed yt-dlp list this APK's own yt-dlp counts as
         // (tools/sequence-android.txt): only a higher one is offered.
         buildConfigField("long", "TOOLS_SEQUENCE", "${androidToolsSequence}L")
@@ -68,6 +62,24 @@ android {
         jniLibs.useLegacyPackaging = true
         // QuickJS-NG exactly as pinned: its SHA-256 can be checked in the APK.
         jniLibs.keepDebugSymbols += "**/libqjs.so"
+    }
+
+    /**
+     * مفتاح الإصدار (طلب المالك، 2027-01-01): بييجي من أسرار الـCI وقت البناء
+     * بس — `RASSALA_KEYSTORE` مسار الملف و`RASSALA_KEYSTORE_PASSWORD`
+     * و`RASSALA_KEY_ALIAS` و`RASSALA_KEY_PASSWORD`. من غيرهم مفيش مفتاح
+     * خالص، والبناء بيفضل زي ما هو (من غير توقيع إصدار).
+     */
+    signingConfigs {
+        create("release") {
+            val path = System.getenv("RASSALA_KEYSTORE")
+            if (!path.isNullOrBlank() && file(path).exists()) {
+                storeFile = file(path)
+                storePassword = System.getenv("RASSALA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RASSALA_KEY_ALIAS")
+                keyPassword = System.getenv("RASSALA_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -92,6 +104,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // لو المفتاح موجود في الـCI، الإصدار بيتوقّع هنا؛ وإلا بيفضل زي ما هو.
+            System.getenv("RASSALA_KEYSTORE")?.takeIf { it.isNotBlank() }?.let {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
@@ -121,10 +137,6 @@ abstract class BuildEngine @Inject constructor(private val exec: ExecOperations)
     @get:Input
     abstract val ndk: Property<String>
 
-    /** الـABI الإضافي للاختبار (فاضي = arm64-v8a زي ما هو). */
-    @get:Input
-    abstract val testAbi: Property<String>
-
     @get:OutputDirectory
     abstract val jniLibs: DirectoryProperty
 
@@ -141,7 +153,6 @@ abstract class BuildEngine @Inject constructor(private val exec: ExecOperations)
                 kotlin.get().asFile.path,
             )
             environment("ANDROID_NDK_HOME", ndk.get())
-            if (testAbi.get().isNotBlank()) environment("ZAJIL_ENGINE_TARGETS", testAbi.get())
         }
     }
 }
@@ -216,7 +227,6 @@ val buildEngine = tasks.register<BuildEngine>("buildEngine") {
     )
     script = rootProject.layout.projectDirectory.file("build-engine.sh")
     ndk = androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path }
-    testAbi = providers.gradleProperty("zajil.testAbi").orElse("")
     jniLibs = layout.buildDirectory.dir("rust/jniLibs")
     kotlin = layout.buildDirectory.dir("rust/kotlin")
 }
