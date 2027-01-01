@@ -226,11 +226,17 @@ object VideoChoice {
      * best picture of that height that has a sound in [sound]'s language
      * to go with it in one container. Null if there is none.
      */
-    fun pick(info: VideoInfo, height: Int?, sound: Sound): Picked? {
+    fun pick(
+        info: VideoInfo,
+        height: Int?,
+        sound: Sound,
+        /** The sound-only file's container: M4A (mp4a) or OPUS in WebM (owner's request, 2027-01-01). */
+        audioAs: Container = Container.M4a,
+    ): Picked? {
         val audios = info.formats.filter { it.hasAudio && !it.hasVideo && !it.hls && it.matches(sound, info) }
         if (height == null) {
-            val audio = audios.filter { fits(it, Container.M4a) }.maxWithOrNull(bestSound) ?: return null
-            return Picked(null, audio, Container.M4a)
+            val audio = audios.filter { fits(it, audioAs) }.maxWithOrNull(bestSound) ?: return null
+            return Picked(null, audio, audioAs)
         }
         val videos = info.formats.filter { it.height == height && muxable(it) != null }
             // H.264 in MP4 first: every player plays it. A direct file before
