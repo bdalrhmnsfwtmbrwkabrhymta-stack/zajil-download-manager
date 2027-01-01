@@ -452,4 +452,10 @@
     <string name="update_offer_downloading">Downloading…</string>
     <string name="update_offer_failed">The download did not finish, or the file did not match. Try again later.</string>
     <string name="credit_developer_name">Abdelrahman Safwat Atta</string>
+    <string name="font">App font</string>
+    <string name="font_plex">App font (IBM Plex)</string>
+    <string name="font_alexandria">Alexandria</string>
+    <string name="font_cairo">Cairo</string>
+    <string name="font_naskh">Naskh</string>
+    <string name="font_device">Your device font</string>
 </resources>
