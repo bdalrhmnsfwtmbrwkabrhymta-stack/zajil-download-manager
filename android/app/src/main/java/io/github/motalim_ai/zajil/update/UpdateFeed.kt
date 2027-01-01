@@ -16,6 +16,8 @@ object UpdateFeed {
         val apkUrl: String,
         /** بصمة الملف؛ موجودة دايمًا من السيرفر، وممكن تغيب من GitHub. */
         val sha256: String?,
+        /** حجم الملف بالبايت من قائمة الإصدارات، لو معروف: بيقول «التحميل ما كمّلش» بدقة. */
+        val size: Long? = null,
     )
 
     /**
@@ -64,6 +66,11 @@ object UpdateFeed {
     fun fetch(offer: Offer, target: File): Outcome {
         val sha = runCatching { Https.toFile(offer.apkUrl, target, 512L * 1024 * 1024) }.getOrNull()
         if (sha == null || !target.exists() || target.length() < 1024) {
+            target.delete()
+            return Outcome.Failed(Reason.Download)
+        }
+        // الحجم المتوقع من قائمة الإصدارات: أي فرق = التحميل ما كمّلش.
+        if (offer.size != null && offer.size > 0 && target.length() != offer.size) {
             target.delete()
             return Outcome.Failed(Reason.Download)
         }
