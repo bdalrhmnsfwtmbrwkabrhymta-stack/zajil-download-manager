@@ -165,9 +165,9 @@ fun SettingsScreen(bottomPadding: PaddingValues, browser: BrowserController, onS
                 iconTint = c.green,
                 onClick = { center.prefs.update { it.copy(dhikrWhileDownloading = !it.dhikrWhileDownloading) } },
             ) {
-                ZSwitch(prefs.dhikrWhileDownloading) { on ->
+                ZSwitch(prefs.dhikrWhileDownloading, { on ->
                     center.prefs.update { it.copy(dhikrWhileDownloading = on) }
-                }
+                })
             }
             RowLine()
             SettingRow(
@@ -189,10 +189,10 @@ fun SettingsScreen(bottomPadding: PaddingValues, browser: BrowserController, onS
                     SalahAlarm.schedule(context, if (on) prefs.salahIntervalMinutes else 0)
                 },
             ) {
-                ZSwitch(prefs.salahReminders) { on ->
+                ZSwitch(prefs.salahReminders, { on ->
                     center.prefs.update { it.copy(salahReminders = on) }
                     SalahAlarm.schedule(context, if (on) prefs.salahIntervalMinutes else 0)
-                }
+                })
             }
             RowLine()
             SettingRow(
