@@ -23,7 +23,6 @@ import io.github.motalim_ai.zajil.downloads.Links
 import io.github.motalim_ai.zajil.downloads.Notifications
 import io.github.motalim_ai.zajil.ui.Offer
 import io.github.motalim_ai.zajil.ui.Source
-import io.github.motalim_ai.zajil.ui.UpdatePrefs
 import io.github.motalim_ai.zajil.ui.ZajilScreen
 import io.github.motalim_ai.zajil.ui.ZajilTheme
 import io.github.motalim_ai.zajil.ui.isDark
@@ -91,14 +90,13 @@ class MainActivity : ZajilActivity() {
                 // والاتنين فشلوا = مفيش رسالة والتطبيق يفتح عادي.
                 var offered by remember { mutableStateOf<UpdateFeed.Offer?>(null) }
                 LaunchedEffect(Unit) {
-                    if (savedInstanceState != null) return@LaunchedEffect
-                    if (!UpdatePrefs.due(this@MainActivity)) return@LaunchedEffect
+                    // كل مرة يتفتح التطبيق: لو فيه نسخة أحدث، العرض بيظهر
+                    // (طلب المستخدم، 2027-01-01). مفيش «مرة في اليوم» ولا
+                    // نسخة مرفوضة مخزّنة — «لاحقًا» بتخفي العرض للفتحة دي بس.
                     val found = withContext(Dispatchers.IO) {
                         UpdateFeed.latest(BuildConfig.VERSION_CODE)
                     }
-                    if (found != null && found.versionCode > UpdatePrefs.declined(this@MainActivity)) {
-                        offered = found
-                    }
+                    if (found != null) offered = found
                 }
                 val waiting = offered
                 if (!prefs.welcomed) {
@@ -123,10 +121,8 @@ class MainActivity : ZajilActivity() {
                     Sheets()
                 }
                 if (waiting != null) {
-                    UpdateOffer(waiting) {
-                        UpdatePrefs.setDeclined(this@MainActivity, waiting.versionCode)
-                        offered = null
-                    }
+                    // «لاحقًا»: يختفي في الفتحة دي، ويرجع أول ما يتفتح تاني.
+                    UpdateOffer(waiting) { offered = null }
                 }
                 }
             }
