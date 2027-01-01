@@ -533,4 +533,10 @@
     <string name="update_offer_downloading">بيتنزّل…</string>
     <string name="update_offer_failed">التنزيل ما كمّلش أو الملف مش متحقَّق منه. جرّب تاني بعدين.</string>
     <string name="credit_developer_name">عبد الرحمن صفوت عطا</string>
+    <string name="font">خط التطبيق</string>
+    <string name="font_plex">خط التطبيق (IBM Plex)</string>
+    <string name="font_alexandria">الإسكندرية</string>
+    <string name="font_cairo">القاهرة</string>
+    <string name="font_naskh">نسخ</string>
+    <string name="font_device">خط جهازك</string>
 </resources>
