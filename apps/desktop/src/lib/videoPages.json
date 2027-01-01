@@ -7,6 +7,8 @@
   ["^fb\\.watch$", "^/[\\w-]+"],
   ["^(www\\.|m\\.)?tiktok\\.com$", "^/@[^/]+/video/\\d+"],
   ["^(vm|vt)\\.tiktok\\.com$", "^/[\\w-]+"],
+  ["^(www\\.|m\\.)?pinterest\\.[a-z.]+$", "^/pin/\\d+"],
+  ["^pin\\.it$", "^/[\\w-]+"],
   ["^(www\\.)?vimeo\\.com$", "^/\\d+"],
   ["^(www\\.)?dailymotion\\.com$", "^/video/"]
 ]
