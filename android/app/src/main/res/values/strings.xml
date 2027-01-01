@@ -532,4 +532,5 @@
     <string name="update_offer_later">لاحقًا</string>
     <string name="update_offer_downloading">بيتنزّل…</string>
     <string name="update_offer_failed">التنزيل ما كمّلش أو الملف مش متحقَّق منه. جرّب تاني بعدين.</string>
+    <string name="credit_developer_name">عبد الرحمن صفوت عطا</string>
 </resources>
