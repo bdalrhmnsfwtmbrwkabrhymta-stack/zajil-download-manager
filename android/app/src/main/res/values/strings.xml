@@ -532,6 +532,11 @@
     <string name="update_offer_now">تحديث الآن</string>
     <string name="update_offer_later">لاحقًا</string>
     <string name="update_offer_downloading">بيتنزّل…</string>
+    <string name="update_reason_download">التحميل ما كمّلش — الملف ناقص أو الشبكة قطعت. جرّب تاني.</string>
+    <string name="update_reason_not_apk">الملف اللي نزل مش تطبيق صالح (تلف أو مش APK). جرّب تاني.</string>
+    <string name="update_reason_wrong_app">الملف اللي نزل مش نسخة من «رسالة» (باكدج مختلف). التحديث اتوقف.</string>
+    <string name="update_reason_not_newer">الملف اللي نزل نسخة %1$d وأنت على %2$d — مش أحدث من اللي عندك.</string>
+    <string name="update_reason_install">أندرويد رفض التثبيت. جرّب تفتح ملف الـAPK من مدير الملفات.</string>
     <string name="update_offer_failed">التنزيل ما كمّلش أو الملف مش متحقَّق منه. جرّب تاني بعدين.</string>
     <string name="credit_developer_name">عبد الرحمن صفوت عطا</string>
     <string name="font">خط التطبيق</string>
