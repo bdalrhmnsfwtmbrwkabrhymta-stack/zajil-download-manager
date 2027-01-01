@@ -62,7 +62,7 @@ fun DhikrWhileDownloading(prefs: Prefs, active: Boolean) {
         while (true) {
             turn++
             visible = true
-            play(context, voice.sound)
+            playDhikr(context, voice.sound)
             delay(DHIKR_SHOW_MS)
             visible = false
             delay(DHIKR_GAP_MS)
@@ -116,7 +116,7 @@ fun DhikrWhileDownloading(prefs: Prefs, active: Boolean) {
  * يشغّل المقطع، إلا لو الموبايل أو التطبيق في وضع صامت: ساعتها النص يظهر
  * لوحده زي ما طلب المستخدم — ممنوع الصوت يشتغل غصب عنه.
  */
-private fun play(context: Context, resId: Int) {
+internal fun playDhikr(context: Context, resId: Int) {
     runCatching {
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
