@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">رسالة</string>
+    <string name="site_abdo">Abdelrahman Safwat — Tech</string>
+    <string name="credit_developer">Developed by Abdelrahman Safwat Atta</string>
+    <string name="welcome_title">Welcome, developer Abdelrahman</string>
+    <string name="welcome_body">Developed by Abdelrahman Safwat Atta — Rassala downloads the videos and files you open.</string>
+    <string name="welcome_start">Let's start</string>
+    <string name="update_block_title">Get the update from engineer Abdelrahman Safwat</string>
+    <string name="update_block_body">A newer Rassala is out. Download it to continue.</string>
+    <string name="update_block_button">Update now</string>
+    <string name="update_block_downloading">Downloading…</string>
+    <string name="update_block_failed">The download did not finish. Try again.</string>
     <string name="link">Download link</string>
     <string name="paste">Paste</string>
     <string name="empty">No downloads yet. Share a link to Zajil, or tap the «+» button.</string>
@@ -338,7 +348,6 @@
     <string name="site_instagram">Instagram</string>
     <string name="site_tiktok">TikTok</string>
     <string name="site_snapchat">Snapchat</string>
-    <string name="site_motalim">Motalim</string>
     <plurals name="found_on_page">
         <item quantity="one">%s video on the page</item>
         <item quantity="other">%s videos on the page</item>
@@ -422,7 +431,7 @@
     <string name="update_now">Update now</string>
     <string name="preferred_quality">Preferred quality</string>
     <string name="protection_short">Ads and harmful sites in the browser</string>
-    <string name="group_about">About Zajil</string>
+    <string name="group_about">About Rassala</string>
     <string name="version">Version</string>
     <plurals name="connections_working">
         <item quantity="one">%1$s connection downloads the file</item>
