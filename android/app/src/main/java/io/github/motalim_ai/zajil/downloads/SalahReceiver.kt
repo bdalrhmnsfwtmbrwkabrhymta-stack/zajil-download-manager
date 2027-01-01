@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import io.github.motalim_ai.zajil.R
+import io.github.motalim_ai.zajil.downloads
 import io.github.motalim_ai.zajil.ui.SalahVoice
 
 /**
