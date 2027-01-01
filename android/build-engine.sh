@@ -16,8 +16,11 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 PATH="$HOME/.cargo/bin:$PATH"
 cd "$root"
 
-cargo ndk --target arm64-v8a --platform 26 --output-dir "$jni_libs" \
-    build --release --package zajil-android
+# ZAJIL_ENGINE_TARGETS: ABI إضافي للاختبار على المحاكي (افتراضيًا arm64-v8a).
+for target in ${ZAJIL_ENGINE_TARGETS:-arm64-v8a}; do
+    cargo ndk --target "$target" --platform 26 --output-dir "$jni_libs" \
+        build --release --package zajil-android
+done
 
 # The bindings come from the host's build of the same crate.
 cargo build --package zajil-android --features bindgen --bin uniffi-bindgen
