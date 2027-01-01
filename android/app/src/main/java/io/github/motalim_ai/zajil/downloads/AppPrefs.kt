@@ -33,6 +33,16 @@ data class Prefs(
     val lastSeenVersionCode: Int = 0,
     /** خط التطبيق المختار ([AppFontChoice.id]) — خط رسالة هو الافتراضي (طلب المالك، 2027-01-01). */
     val font: String = "PLEX",
+    /** تذكير أثناء التحميل (طلب المستخدم، 2027-01-01) — مفتوح افتراضيًا. */
+    val dhikrWhileDownloading: Boolean = true,
+    /** المقطع الصوتي المختار لتذكير التحميل ([DownloadVoice.id]). */
+    val downloadVoice: String = "WAITING",
+    /** تذكير دوري بالصلاة على النبي — مفتوح افتراضيًا. */
+    val salahReminders: Boolean = true,
+    /** المقطع الصوتي المختار للصلاة ([SalahVoice.id]). */
+    val salahVoice: String = "SALI",
+    /** الفاصل بالدقايق؛ 0 = مقفول (٦٠ = كل ساعة، الافتراضي). */
+    val salahIntervalMinutes: Int = 60,
 ) {
     companion object {
         const val DEFAULT_CONNECTIONS = 8
@@ -70,6 +80,11 @@ class AppPrefs(context: Context) {
                 .putBoolean(WELCOMED, prefs.welcomed)
                 .putInt(LAST_SEEN_VERSION, prefs.lastSeenVersionCode)
                 .putString(FONT, prefs.font)
+                .putBoolean(DHIKR_DOWNLOAD, prefs.dhikrWhileDownloading)
+                .putString(DOWNLOAD_VOICE, prefs.downloadVoice)
+                .putBoolean(SALAH_REMINDERS, prefs.salahReminders)
+                .putString(SALAH_VOICE, prefs.salahVoice)
+                .putInt(SALAH_INTERVAL, prefs.salahIntervalMinutes)
                 .apply()
             _prefs.value = prefs
         }
@@ -85,6 +100,11 @@ class AppPrefs(context: Context) {
         welcomed = store.getBoolean(WELCOMED, false),
         lastSeenVersionCode = store.getInt(LAST_SEEN_VERSION, 0),
         font = store.getString(FONT, "PLEX") ?: "PLEX",
+        dhikrWhileDownloading = store.getBoolean(DHIKR_DOWNLOAD, true),
+        downloadVoice = store.getString(DOWNLOAD_VOICE, "WAITING") ?: "WAITING",
+        salahReminders = store.getBoolean(SALAH_REMINDERS, true),
+        salahVoice = store.getString(SALAH_VOICE, "SALI") ?: "SALI",
+        salahIntervalMinutes = store.getInt(SALAH_INTERVAL, 60).let { if (it in listOf(0, 30, 60, 120, 180)) it else 60 },
     )
 
     private companion object {
@@ -97,5 +117,10 @@ class AppPrefs(context: Context) {
         const val WELCOMED = "welcomed"
         const val LAST_SEEN_VERSION = "last_seen_version"
         const val FONT = "font"
+        const val DHIKR_DOWNLOAD = "dhikr_download"
+        const val DOWNLOAD_VOICE = "download_voice"
+        const val SALAH_REMINDERS = "salah_reminders"
+        const val SALAH_VOICE = "salah_voice"
+        const val SALAH_INTERVAL = "salah_interval"
     }
 }
