@@ -349,14 +349,14 @@ private fun Chips(found: Found, connections: Int) {
     }
 }
 
-/** «يُحفظ في»: the chosen folder or Download/Zajil, and its type's folder there. */
+/** «يُحفظ في»: the chosen folder or Download/Rassala, and its type's folder there. */
 @Composable
 private fun SavedIn(name: String) {
     val c = Z.colors
     val context = LocalContext.current
     val prefs by context.downloads.prefs.prefs.collectAsStateWithLifecycle()
     val folder = listOfNotNull(
-        prefs.saveTree?.let(Publisher::shownTree) ?: "Download/Zajil",
+        prefs.saveTree?.let(Publisher::shownTree) ?: "Download/Rassala",
         SaveCategory.of(name)?.takeIf { prefs.folderPerType }?.let { Publisher.folderName(context, it) },
     ).joinToString("/")
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
