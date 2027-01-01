@@ -51,6 +51,12 @@ android {
         // The engine is built for arm64-v8a only for now (ADR-0012,
         // section 9; armeabi-v7a comes before A5).
         ndk { abiFilters += listOf("arm64-v8a") }
+        // نسخة اختبار للمحاكي (طلب المالك، 2027-01-01): ABI إضافي من خاصية
+        // gradle. من غير الخاصية مفيش أي تغيير — البيلد اللي بيوصل للمستخدم
+        // بيفضل arm64-v8a لوحده.
+        providers.gradleProperty("zajil.testAbi").orNull?.let { extra ->
+            ndk { abiFilters += extra.split(",").map { it.trim() } }
+        }
         // The signed yt-dlp list this APK's own yt-dlp counts as
         // (tools/sequence-android.txt): only a higher one is offered.
         buildConfigField("long", "TOOLS_SEQUENCE", "${androidToolsSequence}L")
@@ -115,6 +121,10 @@ abstract class BuildEngine @Inject constructor(private val exec: ExecOperations)
     @get:Input
     abstract val ndk: Property<String>
 
+    /** الـABI الإضافي للاختبار (فاضي = arm64-v8a زي ما هو). */
+    @get:Input
+    abstract val testAbi: Property<String>
+
     @get:OutputDirectory
     abstract val jniLibs: DirectoryProperty
 
@@ -131,6 +141,7 @@ abstract class BuildEngine @Inject constructor(private val exec: ExecOperations)
                 kotlin.get().asFile.path,
             )
             environment("ANDROID_NDK_HOME", ndk.get())
+            if (testAbi.get().isNotBlank()) environment("ZAJIL_ENGINE_TARGETS", testAbi.get())
         }
     }
 }
@@ -205,6 +216,7 @@ val buildEngine = tasks.register<BuildEngine>("buildEngine") {
     )
     script = rootProject.layout.projectDirectory.file("build-engine.sh")
     ndk = androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path }
+    testAbi = providers.gradleProperty("zajil.testAbi").orElse("")
     jniLibs = layout.buildDirectory.dir("rust/jniLibs")
     kotlin = layout.buildDirectory.dir("rust/kotlin")
 }
