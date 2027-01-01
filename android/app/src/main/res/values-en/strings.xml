@@ -445,4 +445,10 @@
     </plurals>
     <string name="lists_signed">%1$s, signed and checked</string>
     <string name="apk_open_in_files">Rassala does not install apps with its own permission. Install it from your phone\'s Downloads.</string>
+    <string name="update_offer_title">A new Rassala is ready</string>
+    <string name="update_offer_body">Version %1$s is ready. Updating keeps your downloads and settings.</string>
+    <string name="update_offer_now">Update now</string>
+    <string name="update_offer_later">Later</string>
+    <string name="update_offer_downloading">Downloading…</string>
+    <string name="update_offer_failed">The download did not finish, or the file did not match. Try again later.</string>
 </resources>
