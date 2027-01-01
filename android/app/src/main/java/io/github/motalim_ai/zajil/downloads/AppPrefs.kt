@@ -31,6 +31,8 @@ data class Prefs(
      * 2027-01-01): a version the user was already blocked for never blocks again.
      */
     val lastSeenVersionCode: Int = 0,
+    /** خط التطبيق المختار ([AppFontChoice.id]) — خط رسالة هو الافتراضي (طلب المالك، 2027-01-01). */
+    val font: String = "PLEX",
 ) {
     companion object {
         const val DEFAULT_CONNECTIONS = 8
@@ -67,6 +69,7 @@ class AppPrefs(context: Context) {
                 .putInt(VIDEO_HEIGHT, prefs.videoHeight)
                 .putBoolean(WELCOMED, prefs.welcomed)
                 .putInt(LAST_SEEN_VERSION, prefs.lastSeenVersionCode)
+                .putString(FONT, prefs.font)
                 .apply()
             _prefs.value = prefs
         }
@@ -81,6 +84,7 @@ class AppPrefs(context: Context) {
         videoHeight = store.getInt(VIDEO_HEIGHT, Prefs.DEFAULT_VIDEO_HEIGHT).coerceIn(144, 4320),
         welcomed = store.getBoolean(WELCOMED, false),
         lastSeenVersionCode = store.getInt(LAST_SEEN_VERSION, 0),
+        font = store.getString(FONT, "PLEX") ?: "PLEX",
     )
 
     private companion object {
@@ -92,5 +96,6 @@ class AppPrefs(context: Context) {
         const val VIDEO_HEIGHT = "video_height"
         const val WELCOMED = "welcomed"
         const val LAST_SEEN_VERSION = "last_seen_version"
+        const val FONT = "font"
     }
 }
