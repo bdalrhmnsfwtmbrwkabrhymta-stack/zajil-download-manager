@@ -121,11 +121,11 @@ class DownloadService : LifecycleService() {
     }
 
     companion object {
-        const val ACTION_SHOW = "io.github.motalim_ai.zajil.SHOW"
-        const val ACTION_PAUSE = "io.github.motalim_ai.zajil.PAUSE"
-        const val ACTION_CANCEL = "io.github.motalim_ai.zajil.CANCEL"
-        const val ACTION_RESUME_ALL = "io.github.motalim_ai.zajil.RESUME_ALL"
-        const val ACTION_RESUME_INTERRUPTED = "io.github.motalim_ai.zajil.RESUME_INTERRUPTED"
+        const val ACTION_SHOW = "io.github.motalim_ai.rassala.SHOW"
+        const val ACTION_PAUSE = "io.github.motalim_ai.rassala.PAUSE"
+        const val ACTION_CANCEL = "io.github.motalim_ai.rassala.CANCEL"
+        const val ACTION_RESUME_ALL = "io.github.motalim_ai.rassala.RESUME_ALL"
+        const val ACTION_RESUME_INTERRUPTED = "io.github.motalim_ai.rassala.RESUME_INTERRUPTED"
         const val EXTRA_ID = "id"
 
         /** In the foreground, and not stopping. */
