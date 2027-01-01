@@ -42,7 +42,7 @@ import io.github.motalim_ai.zajil.video.ToolsUpdate
 import io.github.motalim_ai.zajil.video.YtDlp
 import kotlinx.coroutines.launch
 
-private enum class Asking { Language, Look, Font, Connections, SpeedLimit, SavePlace, Quality }
+private enum class Asking { Language, Look, Font, DownloadVoice, SalahVoice, SalahInterval, Connections, SpeedLimit, SavePlace, Quality }
 
 /** Settings (D5): grouped white cards, each row with its icon, and the green note at the end. */
 @Composable
@@ -154,6 +154,61 @@ fun SettingsScreen(bottomPadding: PaddingValues, browser: BrowserController, onS
                 onClick = { asking = Asking.Font },
             )
         }
+        // التذكيرات (طلب المستخدم، 2027-01-01): أثناء التحميل، والصلاة على النبي.
+        Group("التذكيرات") {
+            SettingRow(
+                "تذكير وقت التحميل",
+                hint = "كارت صغير ونص يُقرأ أثناء ما التحميل شغال",
+                icon = LineIcon.Star,
+                iconBackground = c.greenBg,
+                iconTint = c.green,
+                onClick = { center.prefs.update { it.copy(dhikrWhileDownloading = !it.dhikrWhileDownloading) } },
+            ) {
+                ZSwitch(prefs.dhikrWhileDownloading) { on ->
+                    center.prefs.update { it.copy(dhikrWhileDownloading = on) }
+                }
+            }
+            RowLine()
+            SettingRow(
+                "صوت التذكير",
+                value = DownloadVoice.fromId(prefs.downloadVoice).text,
+                icon = LineIcon.AudioBars,
+                onClick = { asking = Asking.DownloadVoice },
+            )
+            RowLine()
+            SettingRow(
+                "الصلاة على النبي",
+                hint = "تذكير دوري، ويظهر نصه زي ما بيُقرأ",
+                icon = LineIcon.Star,
+                iconBackground = c.greenBg,
+                iconTint = c.green,
+                onClick = { center.prefs.update { it.copy(salahReminders = !it.salahReminders) } },
+            ) {
+                ZSwitch(prefs.salahReminders) { on ->
+                    center.prefs.update { it.copy(salahReminders = on) }
+                }
+            }
+            RowLine()
+            SettingRow(
+                "الفاصل",
+                value = when (prefs.salahIntervalMinutes) {
+                    0 -> "مقفول"
+                    30 -> "كل نصف ساعة"
+                    60 -> "كل ساعة"
+                    120 -> "كل ساعتين"
+                    else -> "كل ٣ ساعات"
+                },
+                icon = LineIcon.Clock,
+                onClick = { asking = Asking.SalahInterval },
+            )
+            RowLine()
+            SettingRow(
+                "صوت الصلاة على النبي",
+                value = SalahVoice.fromId(prefs.salahVoice).text,
+                icon = LineIcon.AudioBars,
+                onClick = { asking = Asking.SalahVoice },
+            )
+        }
         Group(stringResource(R.string.group_browser)) {
             val sites by browser.store.sites.collectAsStateWithLifecycle()
             val recent by browser.store.recent.collectAsStateWithLifecycle()
@@ -213,6 +268,33 @@ fun SettingsScreen(bottomPadding: PaddingValues, browser: BrowserController, onS
             AppFontChoice.entries.map { it to fontName(it) },
             AppFontChoice.fromId(prefs.font),
             onChoose = { font -> center.prefs.update { it.copy(font = font.id) } },
+            onDismiss = { asking = null },
+        )
+        Asking.DownloadVoice -> ChoiceSheet(
+            "صوت التذكير",
+            DownloadVoice.entries.map { it to it.text },
+            DownloadVoice.fromId(prefs.downloadVoice),
+            onChoose = { voice ->
+                center.prefs.update { it.copy(downloadVoice = voice.id) }
+                playDhikr(context, voice.sound)
+            },
+            onDismiss = { asking = null },
+        )
+        Asking.SalahVoice -> ChoiceSheet(
+            "صوت الصلاة على النبي",
+            SalahVoice.entries.map { it to it.text },
+            SalahVoice.fromId(prefs.salahVoice),
+            onChoose = { voice ->
+                center.prefs.update { it.copy(salahVoice = voice.id) }
+                playDhikr(context, voice.sound)
+            },
+            onDismiss = { asking = null },
+        )
+        Asking.SalahInterval -> ChoiceSheet(
+            "الفاصل",
+            listOf(0 to "مقفول", 30 to "كل نصف ساعة", 60 to "كل ساعة", 120 to "كل ساعتين", 180 to "كل ٣ ساعات"),
+            prefs.salahIntervalMinutes,
+            onChoose = { minutes -> center.prefs.update { it.copy(salahIntervalMinutes = minutes) } },
             onDismiss = { asking = null },
         )
         Asking.Connections -> ChoiceSheet(
