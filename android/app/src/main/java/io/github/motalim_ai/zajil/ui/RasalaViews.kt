@@ -85,6 +85,8 @@ fun UpdateOffer(offer: UpdateFeed.Offer, onLater: () -> Unit) {
                             UpdateFeed.Reason.WrongApp -> R.string.update_reason_wrong_app
                             UpdateFeed.Reason.NotNewer -> R.string.update_reason_not_newer
                         },
+                        offer.versionCode,
+                        BuildConfig.VERSION_CODE,
                     ),
                     size = 13.sp,
                     color = Z.colors.red,
