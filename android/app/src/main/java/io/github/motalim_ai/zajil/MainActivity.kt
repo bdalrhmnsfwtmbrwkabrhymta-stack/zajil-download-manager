@@ -26,6 +26,7 @@ import io.github.motalim_ai.zajil.ui.Source
 import io.github.motalim_ai.zajil.ui.ZajilScreen
 import io.github.motalim_ai.zajil.ui.ZajilTheme
 import io.github.motalim_ai.zajil.ui.isDark
+import io.github.motalim_ai.zajil.downloads.SalahAlarm
 import io.github.motalim_ai.zajil.ui.UpdateOffer
 import io.github.motalim_ai.zajil.ui.AppFontChoice
 import io.github.motalim_ai.zajil.ui.LocalAppFont
@@ -53,6 +54,12 @@ class MainActivity : ZajilActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // التذكير الدوري بيتظبط كل مرة التطبيق يفتح، فلو المستخدم قفله أو غيّر
+        // الفاصل، الحالة المحفوظة هي اللي بتسري.
+        runCatching {
+            val p = downloads.prefs.prefs.value
+            SalahAlarm.schedule(this, if (p.salahReminders) p.salahIntervalMinutes else 0)
+        }
         // منع تصوير الشاشة وتسجيلها في نسخة الإصدار بس (طلب المالك، 2027-01-01):
         // سكرين شوت = أسود، وتسجيل الشاشة = أسود، وما يظهرش في معاينة التطبيقات.
         // نسخة debug سايبة مفتوحة عشان الهارنس يقدر يصوّر ويوثّق.
