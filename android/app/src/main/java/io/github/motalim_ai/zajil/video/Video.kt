@@ -344,8 +344,10 @@ object VideoPages {
         Regex("^fb\\.watch$") to Regex("^/[\\w-]+"),
         Regex("^(www\\.|m\\.)?tiktok\\.com$") to Regex("^/@[^/]+/video/\\d+"),
         Regex("^(vm|vt)\\.tiktok\\.com$") to Regex("^/[\\w-]+"),
-        // Pinterest: a pin page, or its shared short link.
-        Regex("^(www\\.|m\\.)?pinterest\\.[a-z.]+$") to Regex("^/pin/\\d+"),
+        // Pinterest: a pin page, or its shared short link. روابط بنترست
+        // الحالية بقت `/pin/<slug>--<id>/` مش `/pin/<id>/` بس (اتأكدت
+        // 2027-01-01 من روابط حقيقية) — النمط القديم كان بيرفضها كلها.
+        Regex("^(www\\.|m\\.)?pinterest\\.[a-z.]+$") to Regex("^/pin/([^/]+--)?\\d+"),
         Regex("^pin\\.it$") to Regex("^/[\\w-]+"),
         Regex("^(www\\.)?vimeo\\.com$") to Regex("^/\\d+"),
         Regex("^(www\\.)?dailymotion\\.com$") to Regex("^/video/"),
