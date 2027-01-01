@@ -212,14 +212,17 @@ object VideoChoice {
     }
 
     /** «Sound only» can be offered: the page has a sound alone. */
-    fun hasSoundOnly(info: VideoInfo) = info.formats.any { it.hasAudio && !it.hasVideo && !it.hasDrm && !it.hls }
+    fun hasSoundOnly(info: VideoInfo) = info.formats.any { it.hasAudio && !it.hasVideo && !it.hasDrm }
 
     /**
      * The sounds offered: the video's own first, then the dubbed ones by
      * language. A page of whole files only has its own sound.
      */
     fun sounds(info: VideoInfo): List<Sound> {
-        val audios = info.formats.filter { it.hasAudio && !it.hasVideo && !it.hasDrm && !it.hls }
+        // بنترست (2027-01-01): تراك الصوت فيها HLS لوحده ومفيش ملف كامل،
+        // فاستثناء الـhls كان بيمنع «صوت فقط» نهائيًا. الـhls بيتنزّل
+        // بـyt-dlp أصلاً (byYtDlp)، فمفيش سبب لاستثنائه هنا.
+        val audios = info.formats.filter { it.hasAudio && !it.hasVideo && !it.hasDrm }
         if (audios.isEmpty()) {
             return if (wholes(info).isNotEmpty() || playlists(info).isNotEmpty()) listOf(Sound(null, original = true)) else emptyList()
         }
@@ -242,7 +245,7 @@ object VideoChoice {
         /** The sound-only file's container: M4A (mp4a) or OPUS in WebM (owner's request, 2027-01-01). */
         audioAs: Container = Container.M4a,
     ): Picked? {
-        val audios = info.formats.filter { it.hasAudio && !it.hasVideo && !it.hls && it.matches(sound, info) }
+        val audios = info.formats.filter { it.hasAudio && !it.hasVideo && it.matches(sound, info) }
         if (height == null) {
             val fitting = audios.filter { fits(it, audioAs) }
             val audio = fitting.maxWithOrNull(bestSound)
