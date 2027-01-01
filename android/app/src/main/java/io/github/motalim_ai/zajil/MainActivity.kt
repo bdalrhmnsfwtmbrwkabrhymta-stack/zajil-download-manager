@@ -27,6 +27,7 @@ import io.github.motalim_ai.zajil.ui.ZajilScreen
 import io.github.motalim_ai.zajil.ui.ZajilTheme
 import io.github.motalim_ai.zajil.ui.isDark
 import io.github.motalim_ai.zajil.ui.BlockedUpdate
+import io.github.motalim_ai.zajil.ui.WelcomeScreen
 import io.github.motalim_ai.zajil.update.AppUpdate
 import io.github.motalim_ai.zajil.update.ReleaseUpdate
 import io.github.motalim_ai.zajil.video.VideoPages
@@ -85,6 +86,10 @@ class MainActivity : ZajilActivity() {
                 val waiting = blocked
                 if (waiting != null) {
                     BlockedUpdate(waiting)
+                } else if (!prefs.welcomed) {
+                    // شاشة الترحيب من تصميم المصمم: أول حاجة يشوفها التطبيق مرة
+                    // واحدة، ولمسة في أي مكان تكمّل (طلب المالك، 2027-01-01).
+                    WelcomeScreen(onStart = { downloads.prefs.update { it.copy(welcomed = true) } })
                 } else {
                     ZajilScreen(
                         actions = this,
