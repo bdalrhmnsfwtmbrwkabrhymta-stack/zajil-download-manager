@@ -1,0 +1,30 @@
+name: apply-tar
+
+# مؤقت: يطبّق حزمة التعديلات من جذر المستودع ثم يمسح نفسه والحزمة.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/apply-tar.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply the bundle
+        run: |
+          set -euo pipefail
+          git config user.name "instinct-ci"
+          git config user.email "ci@users.noreply.github.com"
+          test -f rassala-patch.tar.gz
+          tar -xzf rassala-patch.tar.gz
+          rm -f rassala-patch.tar.gz .github/workflows/apply-tar.yml
+          git add -A
+          git commit -m "content: hide the engine name, proprietary license, file suffix migration"
+          git push
