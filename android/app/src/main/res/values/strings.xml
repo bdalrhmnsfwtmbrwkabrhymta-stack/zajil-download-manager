@@ -41,6 +41,8 @@
     <string name="status_merging">يدمج الصورة والصوت</string>
     <string name="video_reading">يقرأ صفحة الفيديو…</string>
     <string name="video_quality">الجودة</string>
+    <string name="audio_m4a">M4A</string>
+    <string name="audio_opus">OPUS (webm)</string>
     <string name="video_sound_only">صوت فقط</string>
     <string name="video_sound">الصوت</string>
     <string name="video_sound_original">الأصلي</string>
