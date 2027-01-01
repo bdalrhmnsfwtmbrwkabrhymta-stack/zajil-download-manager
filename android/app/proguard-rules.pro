@@ -26,3 +26,8 @@
     public static *** wtf(...);
     public static *** println(...);
 }
+
+# تشويش أقوى (طلب المالك، 2027-01-01): كل الكلاسات في باكدج واحد بلا أسماء،
+# والوصول بيتوسّع عشان R8 يقدر يدمج ويشيل أكتر.
+-repackageclasses ''
+-allowaccessmodification
