@@ -1,0 +1,70 @@
+name: android-shots
+
+# لقطات من جهاز حقيقي (محاكي): أيقونة التطبيق في الدرج + شاشة الترحيب.
+# بينزّل آخر APK تجريبي من الإصدارات (مش بيبني) وبيشتغل المحاكي عليه.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: آخر APK تجريبي
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG=$(gh release list --limit 10 --json tagName -q '[.[].tagName] | map(select(startswith("rassala-test-"))) | .[0]')
+          echo "tag=$TAG"
+          gh release download "$TAG" --pattern 'rassala-debug.apk' --dir . --clobber
+          ls -l rassala-debug.apk
+          sha256sum rassala-debug.apk
+
+      - name: تشغيل المحاكي واللقطات
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: |
+            set -euo pipefail
+            PKG=io.github.motalim_ai.rassala.debug
+            adb install -r rassala-debug.apk
+            adb shell pm clear "$PKG" || true
+            # ١) الأيقونة في الدرج: نروح للهوم ونفتح الدرج
+            adb shell input keyevent KEYCODE_HOME
+            sleep 4
+            adb shell input swipe 540 1900 540 300 250
+            sleep 4
+            adb exec-out screencap -p > 01_launcher.png
+            # ٢) شاشة الترحيب: أول تشغيل
+            adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
+            sleep 12
+            adb exec-out screencap -p > 02_welcome.png
+            # ٣) بعد اللمسة: الشاشة الرئيسية
+            adb shell input tap 540 1200
+            sleep 6
+            adb exec-out screencap -p > 03_after_tap.png
+            ls -l 0*.png
+            for f in 0*.png; do python3 -c "import sys;d=open('$f','rb').read();print('$f',len(d),d[:8])"; done
+
+      - name: نشر اللقطات
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="shots-${{ github.run_number }}"
+          gh release create "$TAG" 0*.png \
+            --title "رسالة — لقطات ${{ github.run_number }}" \
+            --notes "لقطات من محاكي API 34: الدرج، شاشة الترحيب، وبعد اللمسة." \
+            --repo "${{ github.repository }}"
+          for f in 0*.png; do echo "https://github.com/${{ github.repository }}/releases/download/$TAG/$f"; done
