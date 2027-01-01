@@ -48,6 +48,7 @@
     <string name="video_sound_original">الأصلي</string>
     <string name="video_sound_original_in">الأصلي: %1$s</string>
     <string name="video_sound_dubbed">%1$s (مدبلج)</string>
+    <string name="video_audio_from_video">هيتم استخراج الصوت من الفيديو</string>
     <string name="video_no_pair">لا توجد هذه الجودة بهذا الصوت. اختر غيرها.</string>
     <string name="video_live">البث المباشر لا يُحمَّل.</string>
     <string name="video_drm">هذا الفيديو محمي من النسخ، فلا يحمّله رسالة.</string>
