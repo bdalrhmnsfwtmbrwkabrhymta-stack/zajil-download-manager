@@ -42,7 +42,7 @@ import io.github.motalim_ai.zajil.video.ToolsUpdate
 import io.github.motalim_ai.zajil.video.YtDlp
 import kotlinx.coroutines.launch
 
-private enum class Asking { Language, Look, Connections, SpeedLimit, SavePlace, Quality }
+private enum class Asking { Language, Look, Font, Connections, SpeedLimit, SavePlace, Quality }
 
 /** Settings (D5): grouped white cards, each row with its icon, and the green note at the end. */
 @Composable
@@ -145,6 +145,14 @@ fun SettingsScreen(bottomPadding: PaddingValues, browser: BrowserController, onS
                 RowLine()
             }
             SettingRow(stringResource(R.string.look), value = stringResource(lookName(prefs.look)), icon = LineIcon.Moon, onClick = { asking = Asking.Look })
+            RowLine()
+            // خط التطبيق: نفس قايمة متعلم من غير «كوفي» (طلب المالك، 2027-01-01).
+            SettingRow(
+                stringResource(R.string.font),
+                value = stringResource(fontName(AppFontChoice.fromId(prefs.font))),
+                icon = LineIcon.Subtitles,
+                onClick = { asking = Asking.Font },
+            )
         }
         Group(stringResource(R.string.group_browser)) {
             val sites by browser.store.sites.collectAsStateWithLifecycle()
@@ -198,6 +206,13 @@ fun SettingsScreen(bottomPadding: PaddingValues, browser: BrowserController, onS
             Look.entries.map { it to stringResource(lookName(it)) },
             prefs.look,
             onChoose = { look -> center.prefs.update { it.copy(look = look) } },
+            onDismiss = { asking = null },
+        )
+        Asking.Font -> ChoiceSheet(
+            stringResource(R.string.font),
+            AppFontChoice.entries.map { it to stringResource(fontName(it)) },
+            AppFontChoice.fromId(prefs.font),
+            onChoose = { font -> center.prefs.update { it.copy(font = font.id) } },
             onDismiss = { asking = null },
         )
         Asking.Connections -> ChoiceSheet(
@@ -365,4 +380,13 @@ private fun releaseFolder(context: Context, tree: String) {
             Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
         )
     }
+}
+
+/** اسم خط التطبيق في القايمة. */
+private fun fontName(choice: AppFontChoice): Int = when (choice) {
+    AppFontChoice.PLEX -> R.string.font_plex
+    AppFontChoice.ALEXANDRIA -> R.string.font_alexandria
+    AppFontChoice.CAIRO -> R.string.font_cairo
+    AppFontChoice.NASKH -> R.string.font_naskh
+    AppFontChoice.DEVICE -> R.string.font_device
 }
