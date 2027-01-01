@@ -75,6 +75,17 @@ fun isMotalim(url: String): Boolean {
 }
 
 /**
+ * The owner's own channel «إلكترو تقني» (owner's request, 2027-01-01): the tile
+ * shows the channel's avatar that ships with the app, not a fetched favicon.
+ */
+fun isOwnerChannel(url: String): Boolean {
+    val uri = runCatching { URI(url) }.getOrNull() ?: return false
+    val host = uri.host?.lowercase() ?: return false
+    return (host == "youtube.com" || host.endsWith(".youtube.com")) &&
+        uri.path.orEmpty().trimEnd('/').equals("/@ElectroTaqani", ignoreCase = true)
+}
+
+/**
  * A site's picture: the Motalim channel's own mark, the site's own icon
  * on white, or [otherwise] on soft grey.
  */
@@ -85,6 +96,16 @@ fun SiteBadge(url: String, icon: ImageBitmap?, size: Dp, radius: Dp, otherwise: 
     when {
         isMotalim(url) -> Box(Modifier.size(size).clip(shape).background(Color(0xFF0354D6)), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.ic_motalim), null, tint = Color.Unspecified, modifier = Modifier.size(size * 0.66f))
+        }
+        isOwnerChannel(url) -> Box(
+            Modifier.size(size).clip(RoundedCornerShape(size / 2)).background(Color.White),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painterResource(R.drawable.ic_electrotaqani),
+                null,
+                Modifier.size(size).clip(RoundedCornerShape(size / 2)),
+            )
         }
         icon != null -> Box(Modifier.size(size).clip(shape).background(Color.White).border(1.dp, c.line, shape), contentAlignment = Alignment.Center) {
             Image(icon, null, Modifier.size(size * 0.6f).clip(RoundedCornerShape(size / 8)), filterQuality = FilterQuality.Medium)
