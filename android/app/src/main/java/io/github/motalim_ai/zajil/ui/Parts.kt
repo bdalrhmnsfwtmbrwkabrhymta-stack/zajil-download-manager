@@ -96,7 +96,7 @@ fun ZText(
     Text(
         text,
         modifier = modifier,
-        style = style.merge(TextStyle(fontFamily = Plex, fontSize = size, fontWeight = weight, color = color)),
+        style = style.merge(TextStyle(fontFamily = LocalAppFont.current, fontSize = size, fontWeight = weight, color = color)),
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
         textAlign = align,
