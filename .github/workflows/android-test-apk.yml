@@ -62,14 +62,16 @@ jobs:
           cp android/app/build/outputs/apk/debug/*.apk rassala-debug.apk
           sha256sum rassala-debug.apk
 
-      - name: أفتار قناة المطور (أصل في الـAPK)
+      - name: أفتار قناة المطور (أصل في الـAPK من ملف في المستودع)
         run: |
           set -euo pipefail
+          # الأفتار محفوظ في المستودع كـbase64 (ملف باينري ماينفعش يتعمل كوميت من
+          # غير git push)، وبندكوده هنا — مفيش أي تحميل من النت وقت البناء.
           mkdir -p android/app/src/main/res/drawable-nodpi
-          curl -fsSL -o android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg \
-            "https://yt3.googleusercontent.com/-e70-TkgzguL1AzpVgPHKLVnzNV67JpNcTlUk_ELC90IX3eMQv0Fl4i4Pf9KlwC9F8-9EQ6rIUY=s512-c-k-c0x00ffffff-no-rj"
+          base64 -d android/app/src/main/assets/ic_electrotaqani.jpg.b64 \
+            > android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg
           file android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg
-          ls -l android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg
+          sha256sum android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg
 
       - name: Publish a release with the APK
         env:
