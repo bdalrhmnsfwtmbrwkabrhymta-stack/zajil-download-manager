@@ -54,6 +54,15 @@ class MainActivity : ZajilActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // منع تصوير الشاشة وتسجيلها في نسخة الإصدار بس (طلب المالك، 2027-01-01):
+        // سكرين شوت = أسود، وتسجيل الشاشة = أسود، وما يظهرش في معاينة التطبيقات.
+        // نسخة debug سايبة مفتوحة عشان الهارنس يقدر يصوّر ويوثّق.
+        if (!BuildConfig.DEBUG) {
+            window.setFlags(
+                android.view.WindowManager.LayoutParams.FLAG_SECURE,
+                android.view.WindowManager.LayoutParams.FLAG_SECURE,
+            )
+        }
         // A page's own download: offered in the sheet, never started by the page.
         lifecycleScope.launch {
             browser.requests.collect { (url, link) -> offer.value = Offer(url, Source.Browser, link) }
