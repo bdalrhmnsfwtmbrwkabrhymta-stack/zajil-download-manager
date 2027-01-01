@@ -37,6 +37,7 @@ import io.github.motalim_ai.zajil.downloads
 import io.github.motalim_ai.zajil.downloads.Look
 import io.github.motalim_ai.zajil.downloads.Prefs
 import io.github.motalim_ai.zajil.downloads.Publisher
+import io.github.motalim_ai.zajil.downloads.SalahAlarm
 import io.github.motalim_ai.zajil.protection
 import io.github.motalim_ai.zajil.video.ToolsUpdate
 import io.github.motalim_ai.zajil.video.YtDlp
@@ -182,10 +183,15 @@ fun SettingsScreen(bottomPadding: PaddingValues, browser: BrowserController, onS
                 icon = LineIcon.Star,
                 iconBackground = c.greenBg,
                 iconTint = c.green,
-                onClick = { center.prefs.update { it.copy(salahReminders = !it.salahReminders) } },
+                onClick = {
+                    val on = !prefs.salahReminders
+                    center.prefs.update { it.copy(salahReminders = on) }
+                    SalahAlarm.schedule(context, if (on) prefs.salahIntervalMinutes else 0)
+                },
             ) {
                 ZSwitch(prefs.salahReminders) { on ->
                     center.prefs.update { it.copy(salahReminders = on) }
+                    SalahAlarm.schedule(context, if (on) prefs.salahIntervalMinutes else 0)
                 }
             }
             RowLine()
@@ -294,7 +300,10 @@ fun SettingsScreen(bottomPadding: PaddingValues, browser: BrowserController, onS
             "الفاصل",
             listOf(0 to "مقفول", 30 to "كل نصف ساعة", 60 to "كل ساعة", 120 to "كل ساعتين", 180 to "كل ٣ ساعات"),
             prefs.salahIntervalMinutes,
-            onChoose = { minutes -> center.prefs.update { it.copy(salahIntervalMinutes = minutes) } },
+            onChoose = { minutes ->
+                center.prefs.update { it.copy(salahIntervalMinutes = minutes) }
+                SalahAlarm.schedule(context, if (prefs.salahReminders) minutes else 0)
+            },
             onDismiss = { asking = null },
         )
         Asking.Connections -> ChoiceSheet(
