@@ -74,7 +74,7 @@ fun SettingsScreen(bottomPadding: PaddingValues, browser: BrowserController, onS
         Group(stringResource(R.string.group_download)) {
             SettingRow(
                 stringResource(R.string.save_place),
-                value = prefs.saveTree?.let(Publisher::shownTree) ?: "Download/Zajil",
+                value = prefs.saveTree?.let(Publisher::shownTree) ?: "Download/Rassala",
                 icon = LineIcon.Folder,
                 iconBackground = c.sel,
                 iconTint = c.blue,
