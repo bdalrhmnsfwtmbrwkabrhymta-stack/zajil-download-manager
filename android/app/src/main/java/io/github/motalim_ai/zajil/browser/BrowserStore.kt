@@ -220,7 +220,8 @@ class BrowserStore(private val context: Context) {
 
     private fun presets() = listOf(
         Preset(context.getString(R.string.site_youtube), "https://m.youtube.com/", since = 1),
-        Preset(context.getString(R.string.site_motalim), ShortcutPresets.MOTALIM_CHANNEL, since = 3),
+        // The owner's own channel «التقني عبد الرحمن صفوت» (owner's request, 2027-01-01), from presets version 4.
+        Preset(context.getString(R.string.site_abdo), ShortcutPresets.ABDO_CHANNEL, since = 4),
         Preset(context.getString(R.string.site_facebook), "https://m.facebook.com/", since = 1),
         Preset(context.getString(R.string.site_instagram), "https://www.instagram.com/", since = 1),
         Preset("X", "https://x.com/", since = 1),
