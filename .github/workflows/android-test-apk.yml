@@ -114,6 +114,14 @@ jobs:
           decode noto_naskh_regular noto_naskh_regular
           decode noto_naskh_bold noto_naskh_bold
           ls -l "$RES"/font/*.ttf
+          # أصوات التذكيرات (طلب المستخدم، 2027-01-01): Opus 24k، ~٨٠ كيلو للكل.
+          V=android/app/artwork/voices
+          D=android/app/artwork/dhikr2
+          mkdir -p "$RES/raw"
+          base64 -d "$D/dhikr_download.ogg.b64" > "$RES/raw/dhikr_waiting.ogg"
+          for i in 1 2 3 4 5; do base64 -d "$V/dl_$i.ogg.b64" > "$RES/raw/dhikr_dl_$i.ogg"; done
+          for i in 1 2 3 4; do base64 -d "$V/salah_$i.ogg.b64" > "$RES/raw/dhikr_salah_$i.ogg"; done
+          ls -l "$RES"/raw/
 
 
       - name: Build the debug APK
