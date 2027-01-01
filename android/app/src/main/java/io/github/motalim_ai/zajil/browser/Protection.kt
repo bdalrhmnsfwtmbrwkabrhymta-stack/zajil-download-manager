@@ -5,6 +5,7 @@ import io.github.motalim_ai.zajil.BuildConfig
 import io.github.motalim_ai.zajil.engine.HostCheck
 import io.github.motalim_ai.zajil.engine.checkAndroidLists
 import io.github.motalim_ai.zajil.update.Https
+import io.github.motalim_ai.zajil.update.ServerUpdate
 import java.io.File
 import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicBoolean
@@ -259,6 +260,7 @@ class Protection(private val context: Context) {
         const val TODAY_ADS = "today_ads"
         const val TODAY_TRACKERS = "today_trackers"
         const val TODAY_MALWARE = "today_malware"
-        const val RELEASES = "https://github.com/motalim-ai/zajil-download-manager/releases/download"
+        // السيرفر بس — مفيش أي قراءة من GitHub.
+        val RELEASES: String get() = ServerUpdate.BASE + "/app/android-channel"
     }
 }
