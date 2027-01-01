@@ -63,6 +63,11 @@ data class VideoJob(
     val hls: Boolean = false,
     /** DASH (A6): yt-dlp downloads each stream in turn, and MediaMuxer joins them. */
     val dash: Boolean = false,
+    /**
+     * الصفحة مفيهاش صوت منفصل: الملف نازل بصورة وصوت، والصوت بيتسحب منه
+     * بعد التنزيل ([io.github.motalim_ai.zajil.video.AudioExtract]).
+     */
+    val extractAudio: Boolean = false,
 ) {
     /** Downloaded by yt-dlp, not by Zajil's engine. */
     val byYtDlp get() = hls || dash
@@ -75,6 +80,7 @@ data class VideoJob(
         put("refreshed", refreshed)
         put("hls", hls)
         put("dash", dash)
+        put("extractAudio", extractAudio)
     }
 
     companion object {
@@ -86,6 +92,7 @@ data class VideoJob(
             refreshed = o.optBoolean("refreshed"),
             hls = o.optBoolean("hls"),
             dash = o.optBoolean("dash"),
+            extractAudio = o.optBoolean("extractAudio"),
         )
     }
 }
