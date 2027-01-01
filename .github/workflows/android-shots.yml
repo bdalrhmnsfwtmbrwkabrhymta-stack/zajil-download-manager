@@ -1,61 +1,141 @@
 name: android-shots
 
-# لقطات من جهاز حقيقي (محاكي): أيقونة التطبيق في الدرج + شاشة الترحيب.
-# بينزّل آخر APK تجريبي من الإصدارات (مش بيبني) وبيشتغل المحاكي عليه.
+# لقطات من محاكي x86_64: أيقونة التطبيق في الدرج + شاشة الترحيب.
+# بيبني نسخة اختبار بـx86_64 جنب arm64-v8a (خاصية zajil.testAbi) — دي نسخة
+# للاختبار بس ومش بتتنشر للمستخدم ولا بتتحط في أي إصدار.
 on:
   workflow_dispatch:
 
 permissions:
   contents: write
 
+env:
+  NDK_VERSION: "29.0.14206865"
+  CARGO_NDK_VERSION: "4.1.2"
+
 jobs:
   shots:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
-      - name: آخر APK تجريبي
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Rust for Android
         run: |
           set -euo pipefail
-          TAG=$(gh release list --limit 10 --json tagName -q '[.[].tagName] | map(select(startswith("rassala-test-"))) | .[0]')
-          echo "tag=$TAG"
-          gh release download "$TAG" --pattern 'rassala-debug.apk' --dir . --clobber
-          ls -l rassala-debug.apk
-          sha256sum rassala-debug.apk
+          rustup show active-toolchain
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --version "$CARGO_NDK_VERSION" --locked
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Android SDK packages
+        run: |
+          set -euo pipefail
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "ndk;$NDK_VERSION" "platforms;android-37.0" "build-tools;37.0.0" >/dev/null
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+
+      - name: أفتار قناة المطور (أصل في الـAPK من ملف في المستودع)
+        run: |
+          set -euo pipefail
+          # الأفتار محفوظ في المستودع كـbase64 (ملف باينري ماينفعش يتعمل كوميت من
+          # غير git push)، وبندكوده هنا — مفيش أي تحميل من النت وقت البناء.
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          base64 -d android/app/src/main/assets/ic_electrotaqani.jpg.b64 \
+            > android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg
+          file android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg
+          sha256sum android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg
+
+      - name: أيقونة التطبيق وشاشة الترحيب (أصل في المستودع كـbase64)
+        run: |
+          set -euo pipefail
+          A=android/app/artwork
+          RES=android/app/src/main/res
+          cat "$A/sq192.b64.p1" "$A/sq192.b64.p2" | base64 -d > /tmp/sq192.png
+          base64 -d "$A/rd192.b64.p1" > /tmp/rd192.png
+          cat "$A/fg432.b64.p1" "$A/fg432.b64.p2" "$A/fg432.b64.p3" | base64 -d > /tmp/fg432.png
+          base64 -d "$A/bg432.b64.p1" > /tmp/bg432.png
+          cat "$A/welcome.1.b64" "$A/welcome.2.b64" | base64 -d > /tmp/welcome.webp
+          python3 -m pip install --quiet --disable-pip-version-check pillow
+          mkdir -p "$RES/drawable-nodpi" "$RES/mipmap-anydpi-v26"
+          rm -f "$RES/drawable/ic_launcher_foreground.xml" "$RES/drawable/ic_launcher_monochrome.xml" "$RES/drawable/ic_launcher_background.xml"
+          python3 - <<'PYEOF'
+          from PIL import Image
+          import os
+          RES = 'android/app/src/main/res'
+          DENS = (('xxxhdpi', 192), ('xxhdpi', 144), ('xhdpi', 96), ('hdpi', 72), ('mdpi', 48))
+          square = Image.open('/tmp/sq192.png').convert('RGB')
+          round_ = Image.open('/tmp/rd192.png').convert('RGBA')
+          for d, px in DENS:
+              out = f'{RES}/mipmap-{d}'
+              os.makedirs(out, exist_ok=True)
+              square.resize((px, px), Image.LANCZOS).save(f'{out}/ic_launcher.png')
+              round_.resize((px, px), Image.LANCZOS).save(f'{out}/ic_launcher_round.png')
+          Image.open('/tmp/fg432.png').convert('RGBA').save(f'{RES}/drawable-nodpi/ic_launcher_foreground.png')
+          Image.open('/tmp/bg432.png').convert('RGB').save(f'{RES}/drawable/ic_launcher_background.png')
+          Image.open('/tmp/welcome.webp').convert('RGB').save(f'{RES}/drawable-nodpi/rassala_welcome.webp', 'WEBP', quality=88, method=6)
+          print('icons + welcome written')
+          PYEOF
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'XMLEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          XMLEOF
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+          ls -l "$RES"/mipmap-*/ic_launcher*.png "$RES"/drawable-nodpi/
+
+      - name: Build the test APK (x86_64)
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug -Pzajil.testAbi=x86_64 -Pzajil.buildPython="$(which python3.13)"
+
+      - name: The test APK
+        run: |
+          set -euo pipefail
+          ls -l android/app/build/outputs/apk/debug/
+          cp android/app/build/outputs/apk/debug/*.apk shots-debug.apk
+          unzip -l shots-debug.apk | grep 'lib/' | awk '{print $4}' | cut -d/ -f2 | sort -u
+          sha256sum shots-debug.apk
 
       - name: تشغيل المحاكي واللقطات
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 33
           target: default
           arch: x86_64
-          profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          emulator-boot-timeout: 1500
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
           script: |
             set -euo pipefail
             PKG=io.github.motalim_ai.rassala.debug
-            adb install -r rassala-debug.apk
+            adb install -r shots-debug.apk
             adb shell pm clear "$PKG" || true
-            # ١) الأيقونة في الدرج: نروح للهوم ونفتح الدرج
             adb shell input keyevent KEYCODE_HOME
-            sleep 4
+            sleep 5
             adb shell input swipe 540 1900 540 300 250
-            sleep 4
+            sleep 5
             adb exec-out screencap -p > 01_launcher.png
-            # ٢) شاشة الترحيب: أول تشغيل
             adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
-            sleep 12
+            sleep 15
             adb exec-out screencap -p > 02_welcome.png
-            # ٣) بعد اللمسة: الشاشة الرئيسية
             adb shell input tap 540 1200
-            sleep 6
+            sleep 8
             adb exec-out screencap -p > 03_after_tap.png
+            adb logcat -d | grep -i -E 'AndroidRuntime|FATAL' | tail -20 || true
             ls -l 0*.png
-            for f in 0*.png; do python3 -c "import sys;d=open('$f','rb').read();print('$f',len(d),d[:8])"; done
 
       - name: نشر اللقطات
         env:
@@ -65,6 +145,6 @@ jobs:
           TAG="shots-${{ github.run_number }}"
           gh release create "$TAG" 0*.png \
             --title "رسالة — لقطات ${{ github.run_number }}" \
-            --notes "لقطات من محاكي API 34: الدرج، شاشة الترحيب، وبعد اللمسة." \
+            --notes "لقطات من محاكي x86_64 (نسخة اختبار): الدرج، شاشة الترحيب، وبعد اللمسة." \
             --repo "${{ github.repository }}"
           for f in 0*.png; do echo "https://github.com/${{ github.repository }}/releases/download/$TAG/$f"; done
