@@ -211,9 +211,12 @@ object VideoChoice {
     }
 
     /** «Sound only» can be offered: the page has a sound alone. */
-    fun hasSoundOnly(info: VideoInfo) = info.formats.any {
-        fits(it, Container.M4a) || fits(it, Container.Webm)
-    }
+    /**
+     * «صوت فقط» بيتعرض لكل فيديو فيه صوت (طلب المستخدم، 2027-01-01): الفلتر
+     * القديم اللي كان بيمنع التاب هو اللي خلا تيك توك يبقى بلا اختيار صوت.
+     * لو الصفحة معندهاش stream صوت لوحده، المحرك بيفصل الصوت من الملف الكامل.
+     */
+    fun hasSoundOnly(info: VideoInfo) = info.formats.any { it.hasAudio }
 
     /**
      * The sounds offered: the video's own first, then the dubbed ones by
