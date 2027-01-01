@@ -17,7 +17,7 @@ data class Prefs(
     val speedLimit: Long? = null,
     /**
      * The folder the user chose with Android's folder picker (a document
-     * tree URI, its permission kept); null: Download/Zajil.
+     * tree URI, its permission kept); null: Download/Rassala.
      */
     val saveTree: String? = null,
     /** A folder for each type, as the desktop's categories ([SaveCategory]). */
