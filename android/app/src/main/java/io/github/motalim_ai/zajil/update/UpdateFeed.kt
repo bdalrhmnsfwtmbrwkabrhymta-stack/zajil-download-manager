@@ -35,6 +35,15 @@ object UpdateFeed {
      * ينزّل الـAPK ويتحقق من بصمته قبل أي تثبيت. بصمة مش مطابقة أو ملف
      * ناقص = الملف بيتشال والنتيجة null — مفيش تثبيت لملف مش متحقَّق منه.
      */
+    /** سبب فشل التحديث، بلغة المستخدم — رسالة واحدة لكل حالة بدل «خطأ» المبهمة. */
+    enum class Reason { Download, NotApk, WrongApp, NotNewer }
+
+    /** نتيجة تنزيل التحديث: الملف الجاهز، أو السبب الحقيقي للفشل. */
+    sealed interface Outcome {
+        data class Ready(val file: File) : Outcome
+        data class Failed(val reason: Reason) : Outcome
+    }
+
     fun download(offer: Offer, target: File): File? = runCatching {
         val sha = Https.toFile(offer.apkUrl, target, 512L * 1024 * 1024) ?: return null
         if (target.length() < 1024) {
@@ -49,5 +58,19 @@ object UpdateFeed {
     }.getOrElse {
         target.delete()
         null
+    }
+
+    /** مثل [download] لكن بيرجّع السبب لما يفشل، عشان الرسالة تقول الحقيقة. */
+    fun fetch(offer: Offer, target: File): Outcome {
+        val sha = runCatching { Https.toFile(offer.apkUrl, target, 512L * 1024 * 1024) }.getOrNull()
+        if (sha == null || !target.exists() || target.length() < 1024) {
+            target.delete()
+            return Outcome.Failed(Reason.Download)
+        }
+        if (offer.sha256 != null && !sha.equals(offer.sha256, ignoreCase = true)) {
+            target.delete()
+            return Outcome.Failed(Reason.Download)
+        }
+        return Outcome.Ready(target)
     }
 }
