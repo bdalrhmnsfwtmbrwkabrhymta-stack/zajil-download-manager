@@ -241,7 +241,15 @@ class DownloadCenter(private val context: Context) {
                 order = order,
                 queue = settings.queue(queue).id,
                 total = picked.size,
-                video = VideoJob(info.title, picked.container, streams, choice, hls = hls, dash = dash),
+                video = VideoJob(
+                    info.title,
+                    picked.container,
+                    streams,
+                    choice,
+                    hls = hls,
+                    dash = dash,
+                    extractAudio = picked.extractAudio,
+                ),
                 page = browser?.page,
                 cookieSource = browser?.source ?: CookieSource.None,
                 browserAgent = browser?.userAgent,
@@ -760,7 +768,21 @@ class DownloadCenter(private val context: Context) {
     private fun publish(download: Download) {
         scope.launch {
             val file = download.file?.let(::File)
-            val published = file?.let { Publisher.publish(context, it, prefs.prefs.value, download.folder) }
+            // صوت فقط من صفحة مفيهاش صوت لوحده: بنسحب التراك الصوتي من
+            // الفيديو المنزّل قبل النشر، ونمسح الفيديو المؤقت (طلب المستخدم، 2027-01-01).
+            val extracted = if (download.video?.extractAudio == true && file != null) {
+                val audio = java.io.File(file.parentFile, file.nameWithoutExtension + ".m4a")
+                val made = io.github.motalim_ai.zajil.video.AudioExtract.from(file, audio)
+                if (made != null) {
+                    file.delete()
+                    made
+                } else {
+                    file
+                }
+            } else {
+                file
+            }
+            val published = extracted?.let { Publisher.publish(context, it, prefs.prefs.value, download.folder) }
             if (published != null) folderOf(download.id).delete()
             edit(download.id) {
                 if (published != null) {
