@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- العربية هي لغة زاجِل الأولى (ADR-0012): هذه النصوص الافتراضية، والإنجليزية في values-en. -->
+<!-- العربية هي لغة رسالة الأولى (ADR-0012): هذه النصوص الافتراضية، والإنجليزية في values-en. -->
 <resources>
     <string name="app_name">رسالة</string>
     <string name="site_abdo">إلكترو تقني</string>
@@ -14,7 +14,7 @@
     <string name="update_block_failed">التنزيل ما كمّلش. جرّب تاني.</string>
     <string name="link">رابط التحميل</string>
     <string name="paste">لصق</string>
-    <string name="empty">لا تحميلات بعد. شارك رابطًا إلى زاجِل، أو اضغط زر الإضافة «+».</string>
+    <string name="empty">لا تحميلات بعد. شارك رابطًا إلى رسالة، أو اضغط زر الإضافة «+».</string>
     <string name="pause">إيقاف مؤقت</string>
     <string name="resume">استكمال</string>
     <string name="cancel">إلغاء التحميل</string>
@@ -24,7 +24,7 @@
     <string name="allow">السماح</string>
     <string name="settings">الإعدادات</string>
     <string name="ok">حسنًا</string>
-    <string name="share_label">تحميل بزاجِل</string>
+    <string name="share_label">تحميل برسالة</string>
     <string name="no_link_title">لا يوجد رابط</string>
     <string name="no_link_text">النص المشارَك ليس فيه رابط يبدأ بـ http أو https.</string>
     <string name="start_now">ابدأ الآن</string>
@@ -50,8 +50,8 @@
     <string name="video_sound_dubbed">%1$s (مدبلج)</string>
     <string name="video_no_pair">لا توجد هذه الجودة بهذا الصوت. اختر غيرها.</string>
     <string name="video_live">البث المباشر لا يُحمَّل.</string>
-    <string name="video_drm">هذا الفيديو محمي من النسخ، فلا يحمّله زاجِل.</string>
-    <string name="video_nothing">لم يجد زاجِل في الصفحة صيغة يستطيع تحميلها.</string>
+    <string name="video_drm">هذا الفيديو محمي من النسخ، فلا يحمّله رسالة.</string>
+    <string name="video_nothing">لم يجد رسالة في الصفحة صيغة يستطيع تحميلها.</string>
     <string name="video_bot_check">طلب يوتيوب التأكد من أنك لست برنامجًا آليًا. حاول بعد قليل.</string>
     <string name="video_unreadable">تعذّرت قراءة صفحة الفيديو.</string>
     <string name="in_a_playlist">هذا الفيديو في قائمة تشغيل</string>
@@ -64,12 +64,12 @@
     <string name="dub_arabic_if_any">مدبلج بالعربية إن وُجد</string>
     <string name="open_playlist">قائمة تشغيل: افتحها لتختار فيديوهاتها</string>
     <string name="playlists_only">هذه قوائم تشغيل: افتح كل واحدة منها لتختار فيديوهاتها.</string>
-    <string name="found_playlist">قائمة تشغيل يقرؤها زاجِل، وتختار فيديوهاتها بعدها</string>
+    <string name="found_playlist">قائمة تشغيل يقرؤها رسالة، وتختار فيديوهاتها بعدها</string>
     <string name="video_short_private">فيديو خاص، تُخطّي</string>
     <string name="video_short_sign_in">يحتاج تسجيل الدخول، تُخطّي</string>
     <string name="video_short_gone">غير متاح، تُخطّي</string>
     <string name="video_short_unavailable">غير متاح: خاص أو محذوف</string>
-    <string name="video_short_no_format">لا صيغة يستطيع زاجِل تحميلها</string>
+    <string name="video_short_no_format">لا صيغة يستطيع رسالة تحميلها</string>
     <string name="video_short_live">بث مباشر، لا يُحمَّل</string>
     <string name="video_short_drm">محمي من النسخ</string>
     <string name="video_short_unreadable">تعذّرت قراءة صفحته</string>
@@ -77,26 +77,26 @@
     <string name="video_sign_in">يطلب الموقع تسجيل الدخول لهذا الفيديو. سجّل دخولك فيه من «تصفّح»، ثم افتح الفيديو من هناك.</string>
     <string name="video_not_public">تعذّرت قراءة هذا الفيديو، وقد يكون غير عام أو يحتاج تسجيل الدخول. سجّل دخولك في الموقع من «تصفّح»، ثم افتح الفيديو من هناك.</string>
     <string name="video_gone">هذا الفيديو غير متاح: ربما حُذف، أو لا يُعرض في بلدك.</string>
-    <string name="video_unsupported">لا يعرف زاجِل طريقة لقراءة هذا الموقع.</string>
+    <string name="video_unsupported">لا يعرف رسالة طريقة لقراءة هذا الموقع.</string>
     <string name="video_network">تعذّر الاتصال بالموقع. تأكد من الاتصال بالإنترنت، ثم حاول مرة أخرى.</string>
     <string name="video_open_in_browser">افتحه في «تصفّح»</string>
-    <string name="update_auto">البحث عن تحديث زاجِل</string>
+    <string name="update_auto">البحث عن تحديث رسالة</string>
     <string name="update_check">البحث عن نسخة جديدة</string>
     <string name="update_latest">هذه أحدث نسخة.</string>
     <string name="update_failed">تعذّر البحث عن التحديث أو تنزيله.</string>
     <string name="update_unverified">رُفض التحديث: لم يُتحقق من توقيعه أو بصمته، فلم يُثبَّت شيء.</string>
     <string name="update_not_installed">لم يُثبَّت التحديث.</string>
     <!-- %1$s النسخة، و%2$s حجمها. -->
-    <string name="update_offered">زاجِل %1$s متاحة (%2$s)</string>
+    <string name="update_offered">رسالة %1$s متاحة (%2$s)</string>
     <string name="update_download">تنزيل التحديث</string>
-    <string name="update_downloading">ينزّل زاجِل %1$s… %2$s٪</string>
-    <string name="update_ready">اكتمل تنزيل زاجِل %1$s، وتُحقِّق منه.</string>
+    <string name="update_downloading">ينزّل رسالة %1$s… %2$s٪</string>
+    <string name="update_ready">اكتمل تنزيل رسالة %1$s، وتُحقِّق منه.</string>
     <string name="update_install">تثبيت</string>
     <string name="ytdlp_version">yt-dlp %1$s</string>
     <string name="ytdlp_checking">يفحص…</string>
     <string name="ytdlp_latest">لا تحديث أحدث موقّع.</string>
     <string name="ytdlp_failed">تعذّر الفحص أو التحديث، أو لم يُتحقق منه، فبقي yt-dlp كما هو.</string>
-    <string name="ytdlp_done">اكتمل تنزيل التحديث وتُحقِّق منه، ويُستعمَل حين يُفتح زاجِل من جديد.</string>
+    <string name="ytdlp_done">اكتمل تنزيل التحديث وتُحقِّق منه، ويُستعمَل حين يُفتح رسالة من جديد.</string>
     <string name="ytdlp_update_to">تحديث yt-dlp إلى %1$s</string>
     <string name="schedule_due">حان موعد القائمة</string>
     <plurals name="tap_to_start">
@@ -147,7 +147,7 @@
         <item quantity="other">%s تحميل متوقف</item>
     </plurals>
     <!-- The approved design (home, sheets, queue, settings). -->
-    <string name="logo">شعار زاجِل</string>
+    <string name="logo">شعار رسالة</string>
     <string name="search">بحث</string>
     <string name="search_hint">ابحث في التحميلات</string>
     <string name="close">إغلاق</string>
@@ -213,7 +213,7 @@
     <string name="later">لاحقًا</string>
     <string name="choose_quality">اختر الجودة</string>
     <string name="video_link">رابط فيديو</string>
-    <string name="video_link_hint">من %1$s · يقرأ زاجِل الجودات المتاحة</string>
+    <string name="video_link_hint">من %1$s · يقرأ رسالة الجودات المتاحة</string>
     <string name="kind_video">فيديو</string>
     <string name="kind_music">صوت</string>
     <string name="kind_image">صورة</string>
@@ -301,9 +301,9 @@
         <item quantity="many">%s تحميلًا</item>
         <item quantity="other">%s تحميل</item>
     </plurals>
-    <string name="tile_label">زاجِل: حمّل الرابط المنسوخ</string>
+    <string name="tile_label">رسالة: حمّل الرابط المنسوخ</string>
     <string name="tile_no_link">لا يوجد رابط منسوخ. انسخ رابطًا يبدأ بـ http أو https ثم اضغط المربع.</string>
-    <string name="tile_added">أُضيف إلى تحميلات زاجِل.</string>
+    <string name="tile_added">أُضيف إلى تحميلات رسالة.</string>
     <!-- A6: the in-app browser. -->
     <string name="browse">المتصفح</string>
     <string name="private_mode">وضع خاص</string>
@@ -329,17 +329,17 @@
     <string name="edit_address">عدّل العنوان</string>
     <string name="fold_found">صغّر الزر</string>
     <string name="unfold_found">أظهر زر التحميل</string>
-    <string name="found_site_page">صفحة فيديو يقرؤها زاجِل، وتختار الجودة بعدها</string>
+    <string name="found_site_page">صفحة فيديو يقرؤها رسالة، وتختار الجودة بعدها</string>
     <!-- %1$s نوع الملف، و%2$s موقعه. -->
     <string name="found_file">ملف %1$s من %2$s</string>
     <string name="found_hls">بث HLS ‏(m3u8) من %1$s</string>
     <string name="found_dash">بث DASH ‏(mpd) من %1$s</string>
-    <string name="found_protected">محمي من النسخ، فلا يحمّله زاجِل</string>
+    <string name="found_protected">محمي من النسخ، فلا يحمّله رسالة</string>
     <!-- %1$s العرض، و%2$s الارتفاع. -->
     <string name="found_element">فيديو في الصفحة · %1$s×%2$s</string>
-    <string name="sign_in_note">بعض المواقع تطلب تسجيل الدخول لتحميل فيديوهاتها. سجّل دخولك هنا في متصفح زاجِل، ويبقى على جهازك، ولا يُرسل إلا لهذا الموقع.</string>
+    <string name="sign_in_note">بعض المواقع تطلب تسجيل الدخول لتحميل فيديوهاتها. سجّل دخولك هنا في متصفح رسالة، ويبقى على جهازك، ولا يُرسل إلا لهذا الموقع.</string>
     <string name="manage_sign_ins">إدارة تسجيلات الدخول</string>
-    <string name="sign_ins_hint">المواقع التي حفظت كوكيز في متصفح زاجِل، ومنها تسجيلات دخولك. حذف موقع يُخرجك منه.</string>
+    <string name="sign_ins_hint">المواقع التي حفظت كوكيز في متصفح رسالة، ومنها تسجيلات دخولك. حذف موقع يُخرجك منه.</string>
     <string name="sign_ins_short">المواقع التي حفظت كوكيز</string>
     <string name="no_sign_ins">لا مواقع حفظت كوكيز بعد.</string>
     <!-- %1$s اسم الموقع. -->
@@ -354,7 +354,7 @@
     <string name="guard_malware">المواقع الضارة</string>
     <string name="guard_malware_hint">تحذير قبل فتحها، ولا يُحمَّل منها شيء</string>
     <string name="guard_off_everywhere">مطفأ في كل المواقع من الإعدادات</string>
-    <string name="protection_note">ليس برنامج مكافحة فيروسات: يحمي التصفح والتحميل داخل زاجِل فقط. القوائم مفتوحة المصدر وعلى جهازك، ولا يُرسل أي عنوان تزوره إلى أحد. وفحص «التصفح الآمن» في أندرويد يعمل أيضًا، وهو من Google ويرسل بصمات مختصرة للعناوين لا العناوين نفسها.</string>
+    <string name="protection_note">ليس برنامج مكافحة فيروسات: يحمي التصفح والتحميل داخل رسالة فقط. القوائم مفتوحة المصدر وعلى جهازك، ولا يُرسل أي عنوان تزوره إلى أحد. وفحص «التصفح الآمن» في أندرويد يعمل أيضًا، وهو من Google ويرسل بصمات مختصرة للعناوين لا العناوين نفسها.</string>
     <string name="protection_exceptions">المواقع المستثناة</string>
     <string name="protection_exceptions_hint">مواقع أطفأت فيها حماية ما</string>
     <string name="no_exceptions">لا مواقع مستثناة.</string>
@@ -365,11 +365,11 @@
     <string name="protection_latest">القوائم هي الأحدث.</string>
     <string name="protection_update_failed">تعذّر التحديث، والقوائم الحالية تعمل.</string>
     <string name="warning_malware_title">موقع ينشر برامج ضارة</string>
-    <string name="warning_malware_body">هذا الموقع في قائمة المواقع التي تنشر برامج ضارة. وقد يحاول تثبيت برنامج يسرق بياناتك أو يضر جهازك، فلم يفتحه زاجِل.</string>
+    <string name="warning_malware_body">هذا الموقع في قائمة المواقع التي تنشر برامج ضارة. وقد يحاول تثبيت برنامج يسرق بياناتك أو يضر جهازك، فلم يفتحه رسالة.</string>
     <string name="warning_back">رجوع</string>
     <string name="warning_proceed">المتابعة على مسؤوليتي</string>
     <string name="problem_refused">موقع ضار، فلم يُحمَّل شيء</string>
-    <string name="video_harmful">هذا الموقع في قائمة المواقع الضارة، فلم يقرأه زاجِل.</string>
+    <string name="video_harmful">هذا الموقع في قائمة المواقع الضارة، فلم يقرأه رسالة.</string>
     <string name="tabs">التبويبات</string>
     <string name="tabs_open">التبويبات المفتوحة: %1$s</string>
     <string name="no_tabs">لا تبويبات مفتوحة.</string>
@@ -377,7 +377,7 @@
     <string name="close_tab">إغلاق التبويب</string>
     <string name="close_all_tabs">إغلاق الكل</string>
     <string name="history">السجل</string>
-    <string name="history_hint">الصفحات التي فتحتها في متصفح زاجِل، على جهازك فقط. لا يُحفظ شيء في الوضع الخاص.</string>
+    <string name="history_hint">الصفحات التي فتحتها في متصفح رسالة، على جهازك فقط. لا يُحفظ شيء في الوضع الخاص.</string>
     <string name="no_history">السجل فارغ.</string>
     <string name="forget_page">حذف من السجل</string>
     <string name="clear_history">مسح السجل كله</string>
@@ -525,5 +525,5 @@
         <item quantity="other">طلب</item>
     </plurals>
     <string name="lists_signed">%1$s، موقّعة ومتحقَّق منها</string>
-    <string name="apk_open_in_files">لا يثبّت زاجِل البرامج بإذنه. ثبّته من «التنزيلات» في هاتفك.</string>
+    <string name="apk_open_in_files">لا يثبّت رسالة البرامج بإذنه. ثبّته من «التنزيلات» في هاتفك.</string>
 </resources>
