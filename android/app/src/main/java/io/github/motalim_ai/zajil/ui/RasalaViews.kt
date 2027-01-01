@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +34,7 @@ import io.github.motalim_ai.zajil.update.AppUpdate
 import io.github.motalim_ai.zajil.update.UpdateFeed
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -49,6 +51,17 @@ fun UpdateOffer(offer: UpdateFeed.Offer, onLater: () -> Unit) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<UpdateFeed.Reason?>(null) }
+    // أندرويد بيرفض التثبيت بعد ما التطبيق يبعت الملف (توقيع، مساحة، إذن) —
+    // السبب بيوصل من UpdateReceiver، وهنا بنعرضه في نفس الرسالة.
+    var awaitingInstall by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        AppUpdate.state.collect { st ->
+            if (st is AppUpdate.State.Failed && awaitingInstall) {
+                awaitingInstall = false
+                failure = UpdateFeed.Reason.Install
+            }
+        }
+    }
     Dialog(onDismissRequest = { if (!busy) onLater() }) {
         Column(
             Modifier
@@ -84,6 +97,7 @@ fun UpdateOffer(offer: UpdateFeed.Offer, onLater: () -> Unit) {
                             UpdateFeed.Reason.NotApk -> R.string.update_reason_not_apk
                             UpdateFeed.Reason.WrongApp -> R.string.update_reason_wrong_app
                             UpdateFeed.Reason.NotNewer -> R.string.update_reason_not_newer
+                            UpdateFeed.Reason.Install -> R.string.update_reason_install
                         },
                         offer.versionCode,
                         BuildConfig.VERSION_CODE,
@@ -125,6 +139,7 @@ fun UpdateOffer(offer: UpdateFeed.Offer, onLater: () -> Unit) {
                         }
                         busy = false
                         if (outcome == null) {
+                            awaitingInstall = true
                             AppUpdate.install(context, target)
                         } else {
                             failure = outcome
