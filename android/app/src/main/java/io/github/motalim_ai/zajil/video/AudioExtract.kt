@@ -23,9 +23,21 @@ object AudioExtract {
         var muxer: MediaMuxer? = null
         try {
             extractor.setDataSource(video.absolutePath)
-            val track = (0 until extractor.trackCount).firstOrNull { i ->
-                extractor.getTrackFormat(i).getString(MediaFormat.KEY_MIME).orEmpty().startsWith("audio/")
-            } ?: return null
+            // أفضل تراك صوت مش أول واحد (طلب المالك، 2027-01-01): الفيديو
+            // ممكن يكون فيه أكتر من تراك صوت، وأول واحد مش دايمًا الأعلى —
+            // فبنختار الأعلى في عدد القنوات ثم في الـbitrate، والنسخ نفسه
+            // حرفي زي ما هو (مفيش gain ولا downmix).
+            fun score(i: Int): Int {
+                val f = extractor.getTrackFormat(i)
+                val ch = if (f.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) f.getInteger(MediaFormat.KEY_CHANNEL_COUNT) else 0
+                val br = if (f.containsKey(MediaFormat.KEY_BIT_RATE)) f.getInteger(MediaFormat.KEY_BIT_RATE) / 1000 else 0
+                return ch * 1_000_000 + br
+            }
+            val track = (0 until extractor.trackCount)
+                .filter { i ->
+                    extractor.getTrackFormat(i).getString(MediaFormat.KEY_MIME).orEmpty().startsWith("audio/")
+                }
+                .maxByOrNull { score(it) } ?: return null
             extractor.selectTrack(track)
             val format = extractor.getTrackFormat(track)
             muxer = MediaMuxer(out.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
