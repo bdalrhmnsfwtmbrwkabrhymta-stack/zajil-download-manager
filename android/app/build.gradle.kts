@@ -43,7 +43,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.motalim_ai.zajil"
+        applicationId = "io.github.motalim_ai.rassala"
         minSdk = 26
         targetSdk = 37
         versionCode = zajilVersionCode
