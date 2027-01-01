@@ -9,17 +9,22 @@ data class Preset(val name: String, val url: String, val since: Int)
  */
 object ShortcutPresets {
     /** Raised whenever the presets change, so a stored home list follows them once. */
-    const val VERSION = 3
+    const val VERSION = 4
 
-    /** The owner's YouTube channel «متعلم» (owner's request and address, 2026-11-01), from presets version 3. */
-    const val MOTALIM_CHANNEL = "https://www.youtube.com/@motalim-ai"
+    /** The owner's own YouTube channel (owner's request, 2027-01-01), from presets version 4. */
+    const val ABDO_CHANNEL = "https://www.youtube.com/@ElectroTechniAbdo"
 
     /**
      * Presets the app no longer has, by the version that dropped them
      * (owner's request, 2026-11-01: Vimeo and SoundCloud out). Only the
      * exact address the app put goes: a site the user added stays.
      */
-    private val dropped = mapOf("https://vimeo.com/" to 2, "https://m.soundcloud.com/" to 2)
+    private val dropped = mapOf(
+        "https://vimeo.com/" to 2,
+        "https://m.soundcloud.com/" to 2,
+        // «متعلم» out (owner's request, 2027-01-01): nothing in the browser goes there.
+        "https://www.youtube.com/@motalim-ai" to 4,
+    )
 
     /** [stored] (presets version [from]) with the presets dropped since, and the new ones added at the end. */
     fun migrate(stored: List<Shortcut>, from: Int, presets: List<Preset>): List<Shortcut> {
