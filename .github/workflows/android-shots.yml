@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           rustup show active-toolchain
-          rustup target add aarch64-linux-android
+          rustup target add aarch64-linux-android x86_64-linux-android
           cargo install cargo-ndk --version "$CARGO_NDK_VERSION" --locked
 
       - uses: Swatinem/rust-cache@v2
