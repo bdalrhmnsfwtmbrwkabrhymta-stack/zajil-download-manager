@@ -62,6 +62,15 @@ jobs:
           cp android/app/build/outputs/apk/debug/*.apk rassala-debug.apk
           sha256sum rassala-debug.apk
 
+      - name: أفتار قناة المطور (أصل في الـAPK)
+        run: |
+          set -euo pipefail
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          curl -fsSL -o android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg \
+            "https://yt3.googleusercontent.com/-e70-TkgzguL1AzpVgPHKLVnzNV67JpNcTlUk_ELC90IX3eMQv0Fl4i4Pf9KlwC9F8-9EQ6rIUY=s512-c-k-c0x00ffffff-no-rj"
+          file android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg
+          ls -l android/app/src/main/res/drawable-nodpi/ic_electrotaqani.jpg
+
       - name: Publish a release with the APK
         env:
           GITHUB_TOKEN: ${{ github.token }}
