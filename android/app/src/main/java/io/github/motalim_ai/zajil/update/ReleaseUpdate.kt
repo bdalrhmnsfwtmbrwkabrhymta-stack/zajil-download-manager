@@ -22,6 +22,8 @@ object ReleaseUpdate {
         val apkUrl: String,
         /** بصمة الـAPK من ملاحظات الإصدار، لو مكتوبة (sha256=…). */
         val sha256: String? = null,
+        /** حجم ملف الـAPK بالبايت من قائمة الأصول. */
+        val size: Long = 0L,
     )
 
     /**
@@ -37,24 +39,33 @@ object ReleaseUpdate {
         val name = Regex("versionName\\s*=\\s*(\\S+)").find(notes)?.groupValues?.get(1) ?: ""
         val assets = json.optJSONArray("assets") ?: return null
         var apk = ""
+        var apkSize = 0L
         // الـrelease أولًا (طلب المالك، 2027-01-01): الإصدار الواحد فيه
         // rassala-debug.apk وrassala-release.apk، و«أول ملف APK» كان بيطلع
         // الـdebug — موقّع بمفتاح تاني ونفس الباكدج بلا لاحقة، فأندرويد
         // كان بيرفض التثبيت فوق نسخة الإصدار. التحديث لازم يكون نسخة الإصدار.
         var fallback = ""
+        var fallbackSize = 0L
         for (i in 0 until assets.length()) {
             val url = assets.optJSONObject(i)?.optString("browser_download_url", "") ?: ""
             if (!url.endsWith(".apk")) continue
             if (url.contains("release", ignoreCase = true)) {
                 apk = url
+                apkSize = assets.optJSONObject(i)?.optLong("size", 0L) ?: 0L
                 break
             }
-            if (fallback.isEmpty()) fallback = url
+            if (fallback.isEmpty()) {
+                fallback = url
+                fallbackSize = assets.optJSONObject(i)?.optLong("size", 0L) ?: 0L
+            }
         }
-        if (apk.isEmpty()) apk = fallback
+        if (apk.isEmpty()) {
+            apk = fallback
+            apkSize = fallbackSize
+        }
         if (apk.isEmpty()) return null
         val sha = Regex("sha256\\s*=\\s*([0-9a-fA-F]{64})").find(notes)?.groupValues?.get(1)?.lowercase()
-        Latest(code, name, apk, sha)
+        Latest(code, name, apk, sha, apkSize)
     }.getOrNull()
 
     /** Writes the release's APK to [target]; the file when it arrived whole, else null. */
