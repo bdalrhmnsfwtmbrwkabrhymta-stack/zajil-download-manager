@@ -24,6 +24,13 @@ data class Prefs(
     val folderPerType: Boolean = false,
     /** The video quality the video sheet chooses first: the highest at or under it (D5's «الجودة المفضلة»). */
     val videoHeight: Int = DEFAULT_VIDEO_HEIGHT,
+    /** The welcome was shown once (owner's request, 2027-01-01). */
+    val welcomed: Boolean = false,
+    /**
+     * The newest release the app already asked to install (owner's request,
+     * 2027-01-01): a version the user was already blocked for never blocks again.
+     */
+    val lastSeenVersionCode: Int = 0,
 ) {
     companion object {
         const val DEFAULT_CONNECTIONS = 8
@@ -58,6 +65,8 @@ class AppPrefs(context: Context) {
                 .putString(SAVE_TREE, prefs.saveTree)
                 .putBoolean(FOLDER_PER_TYPE, prefs.folderPerType)
                 .putInt(VIDEO_HEIGHT, prefs.videoHeight)
+                .putBoolean(WELCOMED, prefs.welcomed)
+                .putInt(LAST_SEEN_VERSION, prefs.lastSeenVersionCode)
                 .apply()
             _prefs.value = prefs
         }
@@ -70,6 +79,8 @@ class AppPrefs(context: Context) {
         saveTree = store.getString(SAVE_TREE, null),
         folderPerType = store.getBoolean(FOLDER_PER_TYPE, false),
         videoHeight = store.getInt(VIDEO_HEIGHT, Prefs.DEFAULT_VIDEO_HEIGHT).coerceIn(144, 4320),
+        welcomed = store.getBoolean(WELCOMED, false),
+        lastSeenVersionCode = store.getInt(LAST_SEEN_VERSION, 0),
     )
 
     private companion object {
@@ -79,5 +90,7 @@ class AppPrefs(context: Context) {
         const val SAVE_TREE = "save_tree"
         const val FOLDER_PER_TYPE = "folder_per_type"
         const val VIDEO_HEIGHT = "video_height"
+        const val WELCOMED = "welcomed"
+        const val LAST_SEEN_VERSION = "last_seen_version"
     }
 }
