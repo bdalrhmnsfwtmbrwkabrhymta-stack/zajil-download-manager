@@ -40,6 +40,8 @@
     <string name="status_merging">Joining the picture and the sound</string>
     <string name="video_reading">Reading the video page…</string>
     <string name="video_quality">Quality</string>
+    <string name="audio_m4a">M4A</string>
+    <string name="audio_opus">OPUS (webm)</string>
     <string name="video_sound_only">Sound only</string>
     <string name="video_sound">Sound</string>
     <string name="video_sound_original">Original</string>
