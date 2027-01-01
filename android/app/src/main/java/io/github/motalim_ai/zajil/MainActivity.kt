@@ -26,10 +26,9 @@ import io.github.motalim_ai.zajil.ui.UpdatePrefs
 import io.github.motalim_ai.zajil.ui.ZajilScreen
 import io.github.motalim_ai.zajil.ui.ZajilTheme
 import io.github.motalim_ai.zajil.ui.isDark
-import io.github.motalim_ai.zajil.ui.BlockedUpdate
+import io.github.motalim_ai.zajil.ui.UpdateOffer
 import io.github.motalim_ai.zajil.ui.WelcomeScreen
-import io.github.motalim_ai.zajil.update.AppUpdate
-import io.github.motalim_ai.zajil.update.ReleaseUpdate
+import io.github.motalim_ai.zajil.update.UpdateFeed
 import io.github.motalim_ai.zajil.video.VideoPages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -69,24 +68,23 @@ class MainActivity : ZajilActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
             ZajilTheme(prefs.look) {
-                // A newer release the owner published holds the screen — but only
-                // when the version is confirmed and its APK is there (2027-01-01).
-                var blocked by remember { mutableStateOf<ReleaseUpdate.Latest?>(null) }
+                // نسخة جديدة: عرض اختياري، **مش بوابة** (طلب المالك، 2027-01-01).
+                // مرة واحدة في اليوم على الأكثر، ولو المستخدم قال «لاحقًا» ما
+                // بنسألش عن نفس النسخة تاني. السيرفر الأول وGitHub بعده،
+                // والاتنين فشلوا = مفيش رسالة والتطبيق يفتح عادي.
+                var offered by remember { mutableStateOf<UpdateFeed.Offer?>(null) }
                 LaunchedEffect(Unit) {
                     if (savedInstanceState != null) return@LaunchedEffect
-                    val seen = downloads.prefs.prefs.value.lastSeenVersionCode
+                    if (!UpdatePrefs.due(this@MainActivity)) return@LaunchedEffect
                     val found = withContext(Dispatchers.IO) {
-                        ReleaseUpdate.blocking(BuildConfig.VERSION_CODE, seen)
+                        UpdateFeed.latest(BuildConfig.VERSION_CODE)
                     }
-                    if (found != null) {
-                        downloads.prefs.update { it.copy(lastSeenVersionCode = found.versionCode) }
-                        blocked = found
+                    if (found != null && found.versionCode > UpdatePrefs.declined(this@MainActivity)) {
+                        offered = found
                     }
                 }
-                val waiting = blocked
-                if (waiting != null) {
-                    BlockedUpdate(waiting)
-                } else if (!prefs.welcomed) {
+                val waiting = offered
+                if (!prefs.welcomed) {
                     // شاشة الترحيب من تصميم المصمم: أول حاجة يشوفها التطبيق مرة
                     // واحدة، ولمسة في أي مكان تكمّل (طلب المالك، 2027-01-01).
                     WelcomeScreen(onStart = { downloads.prefs.update { it.copy(welcomed = true) } })
@@ -107,14 +105,17 @@ class MainActivity : ZajilActivity() {
                     )
                     Sheets()
                 }
+                if (waiting != null) {
+                    UpdateOffer(waiting) {
+                        UpdatePrefs.setDeclined(this@MainActivity, waiting.versionCode)
+                        offered = null
+                    }
+                }
             }
         }
         if (savedInstanceState == null) handle(intent)
         // Zajil's own update, at most once a day if the user leaves it on:
         // only the signed update file is asked for; the card offers it.
-        if (savedInstanceState == null && UpdatePrefs.due(this)) {
-            lifecycleScope.launch { AppUpdate.check(quiet = true) }
-        }
     }
 
     override fun onNewIntent(intent: Intent) {
