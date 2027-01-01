@@ -47,6 +47,7 @@
     <string name="video_sound_original">Original</string>
     <string name="video_sound_original_in">Original: %1$s</string>
     <string name="video_sound_dubbed">%1$s (dubbed)</string>
+    <string name="video_audio_from_video">The audio will be extracted from the video</string>
     <string name="video_no_pair">This quality has no such sound. Choose another.</string>
     <string name="video_live">Live streams are not downloaded.</string>
     <string name="video_drm">This video is protected against copying, so Rassala does not download it.</string>
