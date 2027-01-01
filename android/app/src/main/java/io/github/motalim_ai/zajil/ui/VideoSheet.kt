@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.motalim_ai.zajil.R
 import io.github.motalim_ai.zajil.downloads
 import io.github.motalim_ai.zajil.update.Https
+import io.github.motalim_ai.zajil.video.Container
 import io.github.motalim_ai.zajil.video.Picked
 import io.github.motalim_ai.zajil.video.PlaylistEntry
 import io.github.motalim_ai.zajil.video.PlaylistInfo
@@ -151,7 +152,17 @@ private fun Choice(
     // The highest quality at or under the one chosen in Settings.
     var height by remember(info) { mutableStateOf(heights.firstOrNull { it <= prefs.videoHeight } ?: heights.lastOrNull()) }
     var sound by remember(info) { mutableStateOf(sounds.firstOrNull()) }
-    val picked = sound?.let { VideoChoice.pick(info, height, it) }
+    // «صوت فقط» بيختار الصيغة كمان: M4A (mp4a) أو OPUS (WebM) — الاتنين بيتنزّلوا
+    // زي ما هما، من غير أي تحويل (طلب المالك، 2027-01-01).
+    var audioAs by remember(info) { mutableStateOf(Container.M4a) }
+    val audioChoices = remember(info, sound) {
+        val s0 = sound ?: return@remember emptyList<Container>()
+        listOf(Container.M4a, Container.Webm).filter { VideoChoice.pick(info, null, s0, it) != null }
+    }
+    if (height == null && audioChoices.isNotEmpty() && audioAs !in audioChoices) {
+        audioAs = audioChoices.first()
+    }
+    val picked = sound?.let { VideoChoice.pick(info, height, it, audioAs) }
 
     Header(sheet)
 
@@ -164,7 +175,19 @@ private fun Choice(
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        val choices: List<Int?> = if (height == null || heights.isEmpty()) listOf(null) else heights
+        if (height == null) {
+            // صوت فقط: الصيغ المتاحة فعلًا على الصفحة دي.
+            audioChoices.forEach { cont ->
+                val size = sound?.let { VideoChoice.pick(info, null, it, cont) }?.size
+                ChoiceRow(
+                    label = audioLabel(cont),
+                    selected = audioAs == cont,
+                    onClick = { audioAs = cont },
+                    end = size?.let { Units.size(it, units) } ?: "",
+                )
+            }
+        }
+        val choices: List<Int?> = if (height == null || heights.isEmpty()) emptyList() else heights
         choices.forEach { h ->
             val size = sound?.let { VideoChoice.pick(info, h, it) }?.size
             val sharpest = h != null && h == heights.firstOrNull() && heights.size > 1
@@ -187,7 +210,7 @@ private fun Choice(
 
     if (picked == null) ZText(stringResource(R.string.video_no_pair), size = 12.5.sp, color = c.red)
 
-    val label = qualityLabel(height)
+    val label = if (height == null) audioLabel(audioAs) else qualityLabel(height)
     val choice = listOfNotNull(label, sound?.takeIf { sounds.size > 1 }?.let { soundLabel(it) }).joinToString(" · ")
     MainButton(
         picked?.size?.let { stringResource(R.string.download_size, Units.size(it, units)) } ?: stringResource(R.string.download_choice, label),
@@ -292,6 +315,11 @@ private fun SoundRow(sounds: List<Sound>, chosen: Sound?, onChoose: (Sound) -> U
 
 /** «1080p», the page's one file, or «Sound only». */
 @Composable
+/** «M4A» أو «OPUS (webm)» — صيغة ملف الصوت لوحده. */
+@Composable
+private fun audioLabel(container: Container): String =
+    if (container == Container.Webm) stringResource(R.string.audio_opus) else stringResource(R.string.audio_m4a)
+
 private fun qualityLabel(height: Int?): String = when (height) {
     null -> stringResource(R.string.video_sound_only)
     VideoChoice.WHOLE -> stringResource(R.string.quality_whole)
