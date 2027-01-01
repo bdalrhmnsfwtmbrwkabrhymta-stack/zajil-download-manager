@@ -167,7 +167,9 @@ private fun DeveloperCredit() {
     ) {
         ZText("</>", size = 11.sp, color = Z.colors.muted, weight = FontWeight.Bold)
         Spacer(Modifier.width(6.dp))
-        ZText(stringResource(R.string.credit_developer_name), size = 11.sp, color = Z.colors.muted)
+        // الاسم بالأخضر (طلب المستخدم، 2027-01-01): لون الثيم نفسه، فهو مقروء
+        // في الفاتح والغامق على السواء.
+        ZText(stringResource(R.string.credit_developer_name), size = 11.sp, color = Z.colors.green)
     }
 }
 
