@@ -526,4 +526,10 @@
     </plurals>
     <string name="lists_signed">%1$s، موقّعة ومتحقَّق منها</string>
     <string name="apk_open_in_files">لا يثبّت رسالة البرامج بإذنه. ثبّته من «التنزيلات» في هاتفك.</string>
+    <string name="update_offer_title">نسخة جديدة من رسالة</string>
+    <string name="update_offer_body">النسخة %1$s جاهزة. التحديث بيحافظ على تحميلاتك وإعداداتك.</string>
+    <string name="update_offer_now">تحديث الآن</string>
+    <string name="update_offer_later">لاحقًا</string>
+    <string name="update_offer_downloading">بيتنزّل…</string>
+    <string name="update_offer_failed">التنزيل ما كمّلش أو الملف مش متحقَّق منه. جرّب تاني بعدين.</string>
 </resources>
