@@ -38,7 +38,7 @@ object UpdateFeed {
      * ناقص = الملف بيتشال والنتيجة null — مفيش تثبيت لملف مش متحقَّق منه.
      */
     /** سبب فشل التحديث، بلغة المستخدم — رسالة واحدة لكل حالة بدل «خطأ» المبهمة. */
-    enum class Reason { Download, NotApk, WrongApp, NotNewer }
+    enum class Reason { Download, NotApk, WrongApp, NotNewer, Install }
 
     /** نتيجة تنزيل التحديث: الملف الجاهز، أو السبب الحقيقي للفشل. */
     sealed interface Outcome {
