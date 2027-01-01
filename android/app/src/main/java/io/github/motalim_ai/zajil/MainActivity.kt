@@ -8,6 +8,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import io.github.motalim_ai.zajil.browser.BrowserController
@@ -23,9 +26,13 @@ import io.github.motalim_ai.zajil.ui.UpdatePrefs
 import io.github.motalim_ai.zajil.ui.ZajilScreen
 import io.github.motalim_ai.zajil.ui.ZajilTheme
 import io.github.motalim_ai.zajil.ui.isDark
+import io.github.motalim_ai.zajil.ui.BlockedUpdate
 import io.github.motalim_ai.zajil.update.AppUpdate
+import io.github.motalim_ai.zajil.update.ReleaseUpdate
 import io.github.motalim_ai.zajil.video.VideoPages
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ZajilActivity() {
     /** The in-app browser (A6): its WebView lives as long as this window. */
@@ -61,21 +68,40 @@ class MainActivity : ZajilActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
             ZajilTheme(prefs.look) {
-                ZajilScreen(
-                    actions = this,
-                    onNewLink = { offer.value = Offer(null, Source.Typed) },
-                    // The home's «Clipboard» tile: the user asks for the copied link, as with the Quick Settings tile.
-                    onClipboard = {
-                        offer.value = when (val copied = CopiedLinks.read(this, onlyNew = false) { false }) {
-                            is CopiedLinks.Copied.Link -> Offer(copied.url, Source.Tile)
-                            else -> Offer(null, Source.Typed)
-                        }
-                    },
-                    browser = browser,
-                    onFound = ::download,
-                    browseRequests = browseRequests.intValue,
-                )
-                Sheets()
+                // A newer release the owner published holds the screen — but only
+                // when the version is confirmed and its APK is there (2027-01-01).
+                var blocked by remember { mutableStateOf<ReleaseUpdate.Latest?>(null) }
+                LaunchedEffect(Unit) {
+                    if (savedInstanceState != null) return@LaunchedEffect
+                    val seen = downloads.prefs.prefs.value.lastSeenVersionCode
+                    val found = withContext(Dispatchers.IO) {
+                        ReleaseUpdate.blocking(BuildConfig.VERSION_CODE, seen)
+                    }
+                    if (found != null) {
+                        downloads.prefs.update { it.copy(lastSeenVersionCode = found.versionCode) }
+                        blocked = found
+                    }
+                }
+                val waiting = blocked
+                if (waiting != null) {
+                    BlockedUpdate(waiting)
+                } else {
+                    ZajilScreen(
+                        actions = this,
+                        onNewLink = { offer.value = Offer(null, Source.Typed) },
+                        // The home's «Clipboard» tile: the user asks for the copied link, as with the Quick Settings tile.
+                        onClipboard = {
+                            offer.value = when (val copied = CopiedLinks.read(this, onlyNew = false) { false }) {
+                                is CopiedLinks.Copied.Link -> Offer(copied.url, Source.Tile)
+                                else -> Offer(null, Source.Typed)
+                            }
+                        },
+                        browser = browser,
+                        onFound = ::download,
+                        browseRequests = browseRequests.intValue,
+                    )
+                    Sheets()
+                }
             }
         }
         if (savedInstanceState == null) handle(intent)
