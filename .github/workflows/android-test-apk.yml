@@ -103,6 +103,18 @@ jobs:
           XMLEOF
           cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
           ls -l "$RES"/mipmap-*/ic_launcher*.png "$RES"/drawable-nodpi/
+          # خطوط التطبيق (طلب المالك، 2027-01-01): نفس قايمة متعلم من غير «كوفي».
+          F=android/app/artwork/fonts
+          mkdir -p "$RES/font"
+          decode() { cat "$F/$1".p* | base64 -d > "$RES/font/$2.ttf"; }
+          decode alexandria_regular alexandria_regular
+          decode alexandria_bold alexandria_bold
+          decode cairo_regular cairo_regular
+          decode cairo_bold cairo_bold
+          decode noto_naskh_regular noto_naskh_regular
+          decode noto_naskh_bold noto_naskh_bold
+          ls -l "$RES"/font/*.ttf
+
 
       - name: Build the debug APK
         working-directory: android
