@@ -148,8 +148,8 @@ fun SettingsScreen(bottomPadding: PaddingValues, browser: BrowserController, onS
             RowLine()
             // خط التطبيق: نفس قايمة متعلم من غير «كوفي» (طلب المالك، 2027-01-01).
             SettingRow(
-                stringResource(R.string.font),
-                value = stringResource(fontName(AppFontChoice.fromId(prefs.font))),
+                "خط التطبيق",
+                value = fontName(AppFontChoice.fromId(prefs.font)),
                 icon = LineIcon.Subtitles,
                 onClick = { asking = Asking.Font },
             )
@@ -209,8 +209,8 @@ fun SettingsScreen(bottomPadding: PaddingValues, browser: BrowserController, onS
             onDismiss = { asking = null },
         )
         Asking.Font -> ChoiceSheet(
-            stringResource(R.string.font),
-            AppFontChoice.entries.map { it to stringResource(fontName(it)) },
+            "خط التطبيق",
+            AppFontChoice.entries.map { it to fontName(it) },
             AppFontChoice.fromId(prefs.font),
             onChoose = { font -> center.prefs.update { it.copy(font = font.id) } },
             onDismiss = { asking = null },
@@ -382,11 +382,14 @@ private fun releaseFolder(context: Context, tree: String) {
     }
 }
 
-/** اسم خط التطبيق في القايمة. */
-private fun fontName(choice: AppFontChoice): Int = when (choice) {
-    AppFontChoice.PLEX -> R.string.font_plex
-    AppFontChoice.ALEXANDRIA -> R.string.font_alexandria
-    AppFontChoice.CAIRO -> R.string.font_cairo
-    AppFontChoice.NASKH -> R.string.font_naskh
-    AppFontChoice.DEVICE -> R.string.font_device
+/**
+ * اسم خط التطبيق في القايمة (طلب المالك، 2027-01-01): نفس قايمة متعلم من غير
+ * «كوفي». نص مباشر مش مورد، لأن الشاشة عربية في اللغتين.
+ */
+private fun fontName(choice: AppFontChoice): String = when (choice) {
+    AppFontChoice.PLEX -> "خط التطبيق (IBM Plex)"
+    AppFontChoice.ALEXANDRIA -> "الإسكندرية"
+    AppFontChoice.CAIRO -> "القاهرة"
+    AppFontChoice.NASKH -> "نسخ"
+    AppFontChoice.DEVICE -> "خط جهازك"
 }
