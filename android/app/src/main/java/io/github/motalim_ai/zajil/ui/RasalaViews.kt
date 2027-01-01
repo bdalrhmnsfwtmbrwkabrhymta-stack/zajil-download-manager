@@ -48,7 +48,7 @@ fun UpdateOffer(offer: UpdateFeed.Offer, onLater: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<UpdateFeed.Reason?>(null) }
     Dialog(onDismissRequest = { if (!busy) onLater() }) {
         Column(
             Modifier
@@ -74,10 +74,18 @@ fun UpdateOffer(offer: UpdateFeed.Offer, onLater: () -> Unit) {
                 color = Z.colors.muted,
                 align = TextAlign.Center,
             )
-            if (failed) {
+            val reason = failure
+            if (reason != null) {
                 Spacer(Modifier.height(10.dp))
                 ZText(
-                    stringResource(R.string.update_offer_failed),
+                    stringResource(
+                        when (reason) {
+                            UpdateFeed.Reason.Download -> R.string.update_reason_download
+                            UpdateFeed.Reason.NotApk -> R.string.update_reason_not_apk
+                            UpdateFeed.Reason.WrongApp -> R.string.update_reason_wrong_app
+                            UpdateFeed.Reason.NotNewer -> R.string.update_reason_not_newer
+                        },
+                    ),
                     size = 13.sp,
                     color = Z.colors.red,
                     align = TextAlign.Center,
@@ -90,30 +98,35 @@ fun UpdateOffer(offer: UpdateFeed.Offer, onLater: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     busy = true
-                    failed = false
+                    failure = null
                     scope.launch {
-                        val apk = withContext(Dispatchers.IO) {
-                            UpdateFeed.download(
-                                offer,
-                                File(context.cacheDir, "rassala-${offer.versionCode}.apk"),
-                            )
+                        val target = File(context.cacheDir, "rassala-${offer.versionCode}.apk")
+                        // التنزيل وفحص الملف في الخلفية، وكل فشل بيرجع سببه
+                        // الحقيقي — مش «خطأ» واحدة (طلب المالك، 2027-01-01).
+                        val outcome = withContext(Dispatchers.IO) {
+                            when (val got = UpdateFeed.fetch(offer, target)) {
+                                is UpdateFeed.Outcome.Failed -> got.reason
+                                is UpdateFeed.Outcome.Ready -> {
+                                    val info = runCatching {
+                                        context.packageManager.getPackageArchiveInfo(got.file.path, 0)
+                                    }.getOrNull()
+                                    val reason = when {
+                                        info == null -> UpdateFeed.Reason.NotApk
+                                        info.packageName != context.packageName -> UpdateFeed.Reason.WrongApp
+                                        info.longVersionCode <= BuildConfig.VERSION_CODE -> UpdateFeed.Reason.NotNewer
+                                        else -> null
+                                    }
+                                    if (reason != null) got.file.delete()
+                                    reason
+                                }
+                            }
                         }
                         busy = false
-                        // فحص الملف قبل ما نفتح المُثبِّت (طلب المالك، 2027-01-01):
-                        // أندرويد بيرفض التثبيت فوق نسخة بنفس الرقم أو بباكدج
-                        // مختلف، والمستخدم بيشوف «مش بيرضى يتثبت» من غير سبب.
-                        // الملف اللي مش نسخة أحدث من نفس التطبيق بيتشال هنا.
-                        val usable = apk != null && withContext(Dispatchers.IO) {
-                            val info = runCatching {
-                                context.packageManager.getPackageArchiveInfo(apk.path, 0)
-                            }.getOrNull()
-                            val ok = info != null &&
-                                info.packageName == context.packageName &&
-                                info.longVersionCode > BuildConfig.VERSION_CODE
-                            if (!ok) apk.delete()
-                            ok
+                        if (outcome == null) {
+                            AppUpdate.install(context, target)
+                        } else {
+                            failure = outcome
                         }
-                        if (usable) AppUpdate.install(context, apk!!) else failed = true
                     }
                 },
             )
