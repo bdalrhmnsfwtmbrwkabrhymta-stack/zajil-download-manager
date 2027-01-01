@@ -451,4 +451,5 @@
     <string name="update_offer_later">Later</string>
     <string name="update_offer_downloading">Downloading…</string>
     <string name="update_offer_failed">The download did not finish, or the file did not match. Try again later.</string>
+    <string name="credit_developer_name">Abdelrahman Safwat Atta</string>
 </resources>
