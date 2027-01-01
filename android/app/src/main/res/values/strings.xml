@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- العربية هي لغة زاجِل الأولى (ADR-0012): هذه النصوص الافتراضية، والإنجليزية في values-en. -->
 <resources>
-    <string name="app_name">زاجِل</string>
+    <string name="app_name">رسالة</string>
     <string name="link">رابط التحميل</string>
     <string name="paste">لصق</string>
     <string name="empty">لا تحميلات بعد. شارك رابطًا إلى زاجِل، أو اضغط زر الإضافة «+».</string>
