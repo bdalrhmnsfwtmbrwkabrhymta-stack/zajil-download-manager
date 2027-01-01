@@ -313,13 +313,13 @@ private fun SoundRow(sounds: List<Sound>, chosen: Sound?, onChoose: (Sound) -> U
     }
 }
 
-/** «1080p», the page's one file, or «Sound only». */
-@Composable
 /** «M4A» أو «OPUS (webm)» — صيغة ملف الصوت لوحده. */
 @Composable
 private fun audioLabel(container: Container): String =
     if (container == Container.Webm) stringResource(R.string.audio_opus) else stringResource(R.string.audio_m4a)
 
+/** «1080p», the page's one file, or «Sound only». */
+@Composable
 private fun qualityLabel(height: Int?): String = when (height) {
     null -> stringResource(R.string.video_sound_only)
     VideoChoice.WHOLE -> stringResource(R.string.quality_whole)
