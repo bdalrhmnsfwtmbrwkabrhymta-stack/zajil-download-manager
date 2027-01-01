@@ -81,7 +81,7 @@ async fn cancel_then_add_again(server: &TestServer, data: &[u8], dir: &Path, nam
                 // reading, writing and deletion (Rust's default share
                 // mode on Windows).
                 let part = dir.join(format!(
-                    "{}.zajil-part",
+                    "{}.rassala-part",
                     file.file_name().unwrap().to_string_lossy()
                 ));
                 antivirus = Some(File::open(&part).expect("the part file exists"));

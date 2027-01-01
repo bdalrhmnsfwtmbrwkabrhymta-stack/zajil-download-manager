@@ -189,7 +189,7 @@ async fn a_refresh_without_a_part_file_still_holds_the_lock() {
     );
     let dir = tempfile::tempdir().unwrap();
     let state_file = cut_download(&server, "/a/f.bin", dir.path()).await;
-    let part = state_file.with_file_name("f.bin.zajil-part");
+    let part = state_file.with_file_name("f.bin.rassala-part");
     fs::remove_file(&part).unwrap();
 
     // A new link that never answers: the refresh waits on it with the
@@ -235,7 +235,7 @@ async fn a_refresh_without_a_part_file_still_holds_the_lock() {
     assert!(!part.exists(), "the part file made for the lock was left");
 }
 
-/// Without a strong validator Zajil cannot tell another link is the same
+/// Without a strong validator Rassala cannot tell another link is the same
 /// file: refused, even when the size matches.
 #[tokio::test]
 async fn without_a_strong_validator_a_new_link_is_refused() {
@@ -273,7 +273,7 @@ async fn a_running_download_is_not_changed() {
     );
     let dir = tempfile::tempdir().unwrap();
     let state_file = cut_download(&server, "/a/f.bin", dir.path()).await;
-    let part = state_file.with_file_name("f.bin.zajil-part");
+    let part = state_file.with_file_name("f.bin.rassala-part");
     let held = fs::OpenOptions::new()
         .read(true)
         .write(true)

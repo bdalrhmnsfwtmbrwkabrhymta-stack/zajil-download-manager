@@ -1,18 +1,18 @@
 //! The signed list of the video tools (ADR-0011, section 2; owner's request,
-//! 2026-10-31: yt-dlp updated without a whole release of Zajil).
+//! 2026-10-31: yt-dlp updated without a whole release of Rassala).
 //!
 //! `tools.json` names, for each tool, what `tools/*/pins*.txt` name in a
 //! build: its version, and each system's release file with its SHA-256. It
 //! comes with a minisign signature by one of the project's two update keys
-//! (the same as Zajil's own update, `apps/desktop/src-tauri/update-keys`),
-//! and a sequence number. Zajil takes a list only when its signature is
+//! (the same as Rassala's own update, `apps/desktop/src-tauri/update-keys`),
+//! and a sequence number. Rassala takes a list only when its signature is
 //! good and its number is higher than the one built into it and than the
 //! list it kept (never back to an older tool). The list never names a
 //! place to download from: each tool's releases are fixed in the code
 //! (`tools::from_pins`), so the list can only choose among their files,
 //! and each file's SHA-256 is checked as before, before every run.
 //!
-//! A kept list is in Zajil's data folder (`tools-list.json` and its
+//! A kept list is in Rassala's data folder (`tools-list.json` and its
 //! `tools-list.json.minisig`), written safely, and checked again at every
 //! read: changed on the disk, it is ignored, and the tools built in are
 //! used.
@@ -32,7 +32,7 @@ pub const SIGNATURE_FILE: &str = "tools-list.json.minisig";
 /// The most read of either.
 const MAX_FILE: u64 = 64 * 1024;
 
-/// The sequence number of the tools built into this Zajil
+/// The sequence number of the tools built into this Rassala
 /// (`tools/sequence.txt`; a test reads it).
 pub fn built_in_sequence() -> u64 {
     static SEQUENCE: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
@@ -158,7 +158,7 @@ pub fn checked(json: &[u8], signature: &str) -> Result<ToolsList, String> {
 
 fn checked_with(json: &[u8], signature: &str, keys: &[&str]) -> Result<ToolsList, String> {
     if !signed_by_any(json, signature, keys) {
-        return Err("the tools list is not signed by a key of Zajil's".into());
+        return Err("the tools list is not signed by a key of Rassala's".into());
     }
     parse(json)
 }
@@ -196,7 +196,7 @@ fn kept_with(data_dir: &Path, keys: &[&str], built_in: u64) -> Option<ToolsList>
 pub enum Refused {
     /// Its signature or its contents.
     Bad(String),
-    /// Its number is not higher than this Zajil's or the kept list's.
+    /// Its number is not higher than this Rassala's or the kept list's.
     NotNewer { theirs: u64, ours: u64 },
 }
 
@@ -212,7 +212,7 @@ impl std::fmt::Display for Refused {
 }
 
 /// Keeps `json` and its `signature` in `data_dir` when they are a signed
-/// list newer than the tools this Zajil has (built in or kept). Returns the
+/// list newer than the tools this Rassala has (built in or kept). Returns the
 /// list. Blocking.
 pub fn keep(data_dir: &Path, json: &[u8], signature: &str) -> Result<ToolsList, Refused> {
     keep_with(data_dir, json, signature, &KEYS, built_in_sequence())
@@ -244,8 +244,8 @@ fn keep_with(
 }
 
 /// Where the newest list is published: a release of its own, apart from
-/// Zajil's (`.github/workflows/tools-list.yml`), so yt-dlp can be updated
-/// without a release of Zajil.
+/// Rassala's (`.github/workflows/tools-list.yml`), so yt-dlp can be updated
+/// without a release of Rassala.
 pub const LIST_URL: &str =
     "https://github.com/motalim-ai/zajil-download-manager/releases/download/tools-list/tools.json";
 pub const SIGNATURE_URL: &str = "https://github.com/motalim-ai/zajil-download-manager/releases/download/tools-list/tools.json.minisig";
@@ -335,7 +335,7 @@ mod tests {
     }
 
     /// The list the workflow writes (`.github/workflows/tools-list.yml`:
-    /// each pins file as it is) is one Zajil reads, and names this build's
+    /// each pins file as it is) is one Rassala reads, and names this build's
     /// tools.
     #[test]
     fn this_build_s_pins_make_a_list() {
@@ -386,7 +386,7 @@ mod tests {
             keep_with(dir.path(), &json, &signature, &[KEY_A], 1),
             Err(Refused::NotNewer { theirs: 2, ours: 2 })
         ));
-        // A Zajil that has these tools built in does not use it.
+        // A Rassala that has these tools built in does not use it.
         assert_eq!(kept_with(dir.path(), &[KEY_A], 2), None);
         // Changed on the disk: ignored.
         let mut changed = json.clone();

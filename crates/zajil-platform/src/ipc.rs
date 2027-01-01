@@ -1,4 +1,4 @@
-//! A channel between Zajil's own programs on one computer, for the current
+//! A channel between Rassala's own programs on one computer, for the current
 //! user only (ADR-0005): `zajil-host`, which the browser starts for the
 //! extension, hands each request to the running app through it.
 //!
@@ -9,7 +9,7 @@
 //!
 //! On Windows pipe names are global and can be listed by anyone: the name
 //! is not a secret, and another user could create a pipe of that name
-//! once Zajil's is gone (the name file outlives a crash). So the client
+//! once Rassala's is gone (the name file outlives a crash). So the client
 //! never trusts the name alone: it asks the pipe for its server's process
 //! (`GetNamedPipeServerProcessId`) and refuses it unless that process runs
 //! as the same user. It also connects at the identification level only
@@ -99,7 +99,7 @@ fn lock(path: &Path) -> io::Result<File> {
             Err(std::fs::TryLockError::WouldBlock) => {
                 return Err(io::Error::new(
                     io::ErrorKind::AddrInUse,
-                    "another Zajil is running on this data folder",
+                    "another Rassala is running on this data folder",
                 ));
             }
             Err(std::fs::TryLockError::Error(err)) => return Err(err),
@@ -369,7 +369,7 @@ mod imp {
         if !name.starts_with(r"\\.\pipe\zajil-") {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
-                "the pipe name file of the data folder is not Zajil's",
+                "the pipe name file of the data folder is not Rassala's",
             ));
         }
         // Identification only: the server can learn who connects, never
@@ -387,7 +387,7 @@ mod imp {
         if !crate::fs::runs_as_current_user(server)? {
             return Err(io::Error::new(
                 io::ErrorKind::PermissionDenied,
-                "the pipe named in the data folder is not this user's Zajil: its server runs as another user",
+                "the pipe named in the data folder is not this user's Rassala: its server runs as another user",
             ));
         }
         Ok(pipe)

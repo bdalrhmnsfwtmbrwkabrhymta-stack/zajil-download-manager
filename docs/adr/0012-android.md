@@ -11,8 +11,8 @@
 > **English summary.**
 > - **UI:** Kotlin with Jetpack Compose and Material 3, Arabic-first and RTL. Flutter, React Native and Tauri mobile were weighed and rejected: the hard parts are native Android (a foreground service, notifications, the share sheet, MediaMuxer, embedded Python, the engine's native library), iOS is not a realistic target for a video downloader, and a second runtime makes the APK bigger.
 > - **Engine:** the existing Rust `zajil-core`, built with cargo-ndk for arm64-v8a and bound to Kotlin with UniFFI, through a new crate `zajil-android`. Hand-written JNI only where UniFFI cannot reach (one entry point that hands the Android context to the TLS verifier).
-> - **Video:** yt-dlp on the device, in embedded Python (Chaquopy, MIT, is the first candidate, measured in A3), with QuickJS-NG for YouTube. yt-dlp only finds the streams; Zajil's own engine downloads them, as on the desktop since 1.1. Streams are merged with MediaMuxer, and FFmpeg (our own LGPL build) only where MediaMuxer cannot.
-> - **Ways in:** «Share to Zajil» (`ACTION_SEND`) from any app, and a link found on the clipboard when the user opens Zajil. No background clipboard watching, no claiming other apps' links.
+> - **Video:** yt-dlp on the device, in embedded Python (Chaquopy, MIT, is the first candidate, measured in A3), with QuickJS-NG for YouTube. yt-dlp only finds the streams; Rassala's own engine downloads them, as on the desktop since 1.1. Streams are merged with MediaMuxer, and FFmpeg (our own LGPL build) only where MediaMuxer cannot.
+> - **Ways in:** «Share to Rassala» (`ACTION_SEND`) from any app, and a link found on the clipboard when the user opens Rassala. No background clipboard watching, no claiming other apps' links.
 > - **Distribution:** GitHub Releases and zajil.by-wow.com only, **never Google Play**.
 > - **Updates:** signed, as in ADR-0011, with the same two minisign public keys (`apps/desktop/src-tauri/update-keys/`). Always asked, never silent. Android's own APK signature is a second, separate layer.
 > - **minSdk 26** (Android 8.0), targetSdk the latest. **Package:** `io.github.motalim_ai.zajil`.
@@ -108,7 +108,7 @@
 ### 3. التحميل في الخلفية والاستكمال
 
 - **خدمة أمامية بإشعار ظاهر** طوال التحميل: التقدم، والسرعة، وأزرار «إيقاف مؤقت» و«استكمال» و«إلغاء».
-- **الاستكمال بملف الحالة نفسه** (`.zajil-part` و`.zajil-state`، ADR-0004)، فإنهاء البرنامج أو إعادة تشغيل الهاتف لا يضيّع ما نزل.
+- **الاستكمال بملف الحالة نفسه** (`.rassala-part` و`.rassala-state`، ADR-0004)، فإنهاء البرنامج أو إعادة تشغيل الهاتف لا يضيّع ما نزل.
 - **قائمة التحميلات** محفوظة في مجلد بيانات البرنامج الخاص، بقواعد ADR-0007 نفسها (ملف JSON، كتابة آمنة، `0600`)، لا في قاعدة بيانات أخرى.
 - **بعد إعادة تشغيل الهاتف:**
   - يستكمل زاجِل وحده حيث يسمح أندرويد.
@@ -119,17 +119,17 @@
 
 ### 4. الملفات
 
-- **التحميل الجاري** في مجلد البرنامج الخاص على التخزين (`getExternalFilesDir`)، بلا أي صلاحية، من أندرويد 11. وقبل 11 في تخزين التطبيق الخاص (`noBackupFilesDir`)، لأن ملف الحالة قد يحمل توكن الرابط، وذلك المجلد يقرؤه هناك أي برنامج له صلاحية التخزين (القسم 19). وفيه `.zajil-part` و`.zajil-state` بقواعد الروابط الرمزية نفسها (AGENTS.md القسم 10.1).
-- **الملف المكتمل** يُنقل إلى `Download/Zajil` العام عبر MediaStore، فيظهر في «الملفات» وفي برامج الصور والموسيقى.
+- **التحميل الجاري** في مجلد البرنامج الخاص على التخزين (`getExternalFilesDir`)، بلا أي صلاحية، من أندرويد 11. وقبل 11 في تخزين التطبيق الخاص (`noBackupFilesDir`)، لأن ملف الحالة قد يحمل توكن الرابط، وذلك المجلد يقرؤه هناك أي برنامج له صلاحية التخزين (القسم 19). وفيه `.rassala-part` و`.rassala-state` بقواعد الروابط الرمزية نفسها (AGENTS.md القسم 10.1).
+- **الملف المكتمل** يُنقل إلى `Download/Rassala` العام عبر MediaStore، فيظهر في «الملفات» وفي برامج الصور والموسيقى.
   - أندرويد 8 و9 فقط: عبر المسار مباشرة، بصلاحية `WRITE_EXTERNAL_STORAGE` بحد `maxSdkVersion="28"`.
   - واختيار مجلد آخر (Storage Access Framework) بعد A2، إن طلبه المالك.
 - **ممنوع:** `MANAGE_EXTERNAL_STORAGE`، وقراءة ملفات المستخدم الأخرى.
 
 - **مكان الحفظ ومجلد لكل نوع (0.3.0، طلب المالك):**
-  - «مكان الحفظ» هو `Download/Zajil` (MediaStore، بلا صلاحية من أندرويد 10)، أو مجلد يختاره المستخدم بمنتقي المجلدات في أندرويد (Storage Access Framework، `OpenDocumentTree`). وتُحفظ صلاحية المجلد المختار (persistable)، وتُعاد صلاحية المجلد السابق.
-  - إن تعذّرت الكتابة فيه (سُحبت صلاحيته مثلًا)، يُنقل الملف إلى `Download/Zajil`، فلا يضيع.
+  - «مكان الحفظ» هو `Download/Rassala` (MediaStore، بلا صلاحية من أندرويد 10)، أو مجلد يختاره المستخدم بمنتقي المجلدات في أندرويد (Storage Access Framework، `OpenDocumentTree`). وتُحفظ صلاحية المجلد المختار (persistable)، وتُعاد صلاحية المجلد السابق.
+  - إن تعذّرت الكتابة فيه (سُحبت صلاحيته مثلًا)، يُنقل الملف إلى `Download/Rassala`، فلا يضيع.
   - «مجلد لكل نوع» (مطفأ افتراضيًا، كتصنيفات الكمبيوتر بلا مجلدات): فيديوهات، وصوتيات، ومستندات، وبرامج، ومضغوطات، بامتدادات `zajil-core` نفسها وأسمائها في `locales` بلغة التطبيق. وما ليس في تصنيف يبقى في المجلد نفسه.
-  - بلا مكتبة جديدة: `DocumentsContract` مباشرة. واختبار `a_file_goes_to_the_desktops_category_by_its_extension`. وجُرِّب على المحاكي: `Download/Zajil/فيديوهات/clip.mp4`، ثم مجلد Movies المختار: `Movies/فيديوهات/clip.mp4`، ويُفتح الملف منه.
+  - بلا مكتبة جديدة: `DocumentsContract` مباشرة. واختبار `a_file_goes_to_the_desktops_category_by_its_extension`. وجُرِّب على المحاكي: `Download/Rassala/فيديوهات/clip.mp4`، ثم مجلد Movies المختار: `Movies/فيديوهات/clip.mp4`، ويُفتح الملف منه.
 
 ### 5. طرق إضافة تحميل
 
@@ -159,7 +159,7 @@
   - **الحفظ:** كل فيديو تحميل مستقل في الطابور المختار، بقواعده كلها، في مجلد باسم القائمة (`FileNames.folder`)، تحت مجلد الفيديوهات إن كان «مجلد لكل نوع» مفعّلًا.
   - **ما لا يُتاح:** الفيديو الخاص أو المحذوف لا يُحدَّد، وتقول الصفحة كم هو. وفيديو تعذّرت قراءته وقت دوره يفشل وحده برسالة قصيرة («فيديو خاص، تُخطّي»…)، ولا يوقف القائمة.
   - **جُرِّب على المحاكي:**
-    - قائمة عامة من 96 فيديو، ونُزّل منها فيديوهان بـ 480p، مع `kill -9` أثناء التحميل. واستكمل الاثنان بعد إعادة التشغيل، والملفان سليمان (H.264 بـ 480p مع AAC، 33:56) في `Download/Zajil/29C3 Not my department/`.
+    - قائمة عامة من 96 فيديو، ونُزّل منها فيديوهان بـ 480p، مع `kill -9` أثناء التحميل. واستكمل الاثنان بعد إعادة التشغيل، والملفان سليمان (H.264 بـ 480p مع AAC، 33:56) في `Download/Rassala/29C3 Not my department/`.
     - رابط `watch&list` (السؤال ثم القائمة).
     - قناة «متعلم» من «تصفّح»: قسماها، ثم «الفيديوهات» 135 فيديو.
   - **لم يُجرَّب:** قائمة فيها فيديو خاص حقيقي، وقراءته تفشل وقت دوره (اختبار القراءة فقط).
@@ -319,7 +319,7 @@
 - **«متى يبدأ»:** «في الطابور الرئيسي» (كما كان) أو «الآن، قبل دوره» (`startNow`). الافتراضي الطابور، فلا يتجاوز «واي فاي فقط» دون طلب.
 - **وجدنا:** ملف الشبكة لنسخة debug في A4 (`tools:replace`) حذف قائمة سيرفرات الـ CRL التي يضعها `rustls-platform-verifier`، فرأى أندرويد شهادات Google «ملغاة» (`Revoked`) لأنه لم يستطع جلب قائمتها، وفشلت صيغ يوتيوب في نسخة debug وحدها. صار الملف يُكتب في البناء من ملف المكتبة نفسه مع `127.0.0.1` (المهمة `debugNetworkConfig`). ونسخة release لم تتأثر.
 - **الالتقاط السريع (موافقة المالك، 2026-11-01):** الحافظة لا تُقرأ أبدًا في الخلفية. (1) عند كل عودة إلى نافذة زاجِل، بعد أن تأخذ التركيز بلحظة (وبمحاولة ثانية بعد قليل، لأن بعض الهواتف لا تجيب في اللحظة نفسها)، يُعرض الرابط المنسوخ مرة واحدة: «حمّل الرابط المنسوخ؟». ويُحفظ وقت آخر نسخ نُظر إليه، وSHA-256 لآخر رابط عُرض (لا الرابط نفسه)، فلا يتكرر العرض حتى لو أعطى الهاتف وقت نسخ صفرًا، ويُقبل النص بأي نوع (HTML أيضًا). ولا يُسأل سيرفر الرابط قبل ضغط المستخدم. (2) مربع «زاجِل: حمّل الرابط المنسوخ» في الإعدادات السريعة يفتح نافذة شفافة (`CopiedLinkActivity`، غير مصدَّرة) تقرأ الحافظة بعد أن تأخذ التركيز، وتعرض صفحة «تحميل جديد» (ويُسأل السيرفر هنا، لأن المستخدم طلب) أو صفحة الفيديو، أو رسالة قصيرة إن لم يكن رابط. والمربع نفسه لا يقرأ شيئًا.
-- **ما لم يُبنَ من التصميم:** طوابير متعددة («طابور الليل» و«طابور جديد»)، وتغيير مكان الحفظ ومجلد لكل نوع (`Download/Zajil/مستندات`)، وسحب التحميل إلى طابور. والبحث وحد السرعة والاتصالات لكل ملف بُنيت.
+- **ما لم يُبنَ من التصميم:** طوابير متعددة («طابور الليل» و«طابور جديد»)، وتغيير مكان الحفظ ومجلد لكل نوع (`Download/Rassala/مستندات`)، وسحب التحميل إلى طابور. والبحث وحد السرعة والاتصالات لكل ملف بُنيت.
 
 #### تصميم D5 (0.4.0، موافقة المالك 2026-11-01)
 
@@ -444,7 +444,7 @@
 |---|---|---|
 | مشاركة رابط إلى زاجِل وصفحة «تحميل جديد» | نجح | نجح |
 | تحميل 50 ميجابايت بثمانية اتصالات، ثم إيقاف التطبيق بالقوة | استُكمل بعد إعادة التشغيل وبعد إعادة تشغيل الهاتف | استُكمل، وبصمة الملف تطابق السيرفر |
-| الحفظ في `Download/Zajil` | بالمسار وإذن التخزين | بـ MediaStore |
+| الحفظ في `Download/Rassala` | بالمسار وإذن التخزين | بـ MediaStore |
 | فيديو يوتيوب (yt-dlp داخل التطبيق) | ملف MP4 بصورة H.264 وصوت AAC | مثله |
 | «تصفّح» وحجب الإعلانات | 5 طلبات من 5 حُجبت | 5 من 5 |
 

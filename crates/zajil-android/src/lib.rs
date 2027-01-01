@@ -1,4 +1,4 @@
-//! Zajil's engine for the Android app (ADR-0012): what its Kotlin calls,
+//! Rassala's engine for the Android app (ADR-0012): what its Kotlin calls,
 //! through UniFFI. The logic stays in `zajil-core`; this only starts, pauses
 //! and reports downloads, each on the engine's own state file (ADR-0004), so
 //! a download killed with the app resumes from where it stopped.
@@ -39,9 +39,9 @@ pub enum Problem {
     NotEnoughSpace,
     /// The certificate of an HTTPS server was not valid.
     Certificate,
-    /// The link is not one Zajil can download.
+    /// The link is not one Rassala can download.
     BadLink,
-    /// The link, or a redirect, leads to a site on Zajil's list of
+    /// The link, or a redirect, leads to a site on Rassala's list of
     /// harmful sites ([`HostCheck`]): nothing was asked of it.
     Refused,
     Other,
@@ -305,7 +305,7 @@ impl Downloads {
         };
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
-            .thread_name("zajil-engine")
+            .thread_name("rassala-engine")
             .enable_all()
             .build()
             .map_err(|err| setup(&err))?;

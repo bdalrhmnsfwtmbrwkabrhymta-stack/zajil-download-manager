@@ -6,7 +6,7 @@
 //! the file is there. «Start download» then moves what is on disk to the
 //! chosen place, and the download goes on from there.
 //!
-//! An unfinished download is its `.zajil-part` and its `.zajil-state`
+//! An unfinished download is its `.rassala-part` and its `.rassala-state`
 //! (ADR-0004); the state file holds no path, so moving both under a new
 //! final name is all a resume needs. A finished one is its file alone.
 //! Within one volume this is a rename; to another drive the data is
@@ -228,7 +228,7 @@ mod tests {
             std::fs::create_dir_all(&b).unwrap();
             let old = unfinished(&a, "file.zip", b"half of it");
             let new = move_unfinished_with(&old, &b, "ملف جديد.zip", copy).unwrap();
-            assert_eq!(new, b.join("ملف جديد.zip.zajil-state"));
+            assert_eq!(new, b.join("ملف جديد.zip.rassala-state"));
             check_moved(&old, &new, b"half of it");
         }
     }
@@ -240,7 +240,7 @@ mod tests {
         assert_eq!(move_unfinished(&old, &root, "a.bin").unwrap(), old);
         std::fs::write(root.join("b.bin"), b"someone else's").unwrap();
         let new = move_unfinished(&old, &root, "b.bin").unwrap();
-        assert_eq!(new, root.join("b (1).bin.zajil-state"));
+        assert_eq!(new, root.join("b (1).bin.rassala-state"));
         check_moved(&old, &new, b"x");
         assert_eq!(
             std::fs::read(root.join("b.bin")).unwrap(),

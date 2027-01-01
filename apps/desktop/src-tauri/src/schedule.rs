@@ -30,7 +30,7 @@ use zajil_platform::power::{PowerAction, SystemPower};
 
 use crate::App;
 
-/// The schedule window's capability: listening to Zajil's events, nothing
+/// The schedule window's capability: listening to Rassala's events, nothing
 /// else (the file to open after a queue is picked and confirmed from Rust,
 /// #142). Added when the app starts, for this window only.
 pub const CAPABILITY: &str = include_str!("../runtime-capabilities/schedule.json");
@@ -941,7 +941,7 @@ mod tests {
         assert_eq!(due(&q, night, &mut chosen, |_| true), None);
     }
 
-    /// The schedule window may listen to Zajil's events, and nothing more:
+    /// The schedule window may listen to Rassala's events, and nothing more:
     /// the file to open after a queue is picked and confirmed from Rust.
     #[test]
     fn the_schedule_window_has_only_its_own_permissions() {

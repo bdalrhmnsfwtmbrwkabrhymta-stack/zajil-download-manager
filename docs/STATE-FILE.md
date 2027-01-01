@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-# مواصفات ملف الحالة `.zajil-state` (المخطط v1)
+# مواصفات ملف الحالة `.rassala-state` (المخطط v1)
 
 | البند | القيمة |
 |---|---|
@@ -11,10 +11,10 @@
 ## الملفات
 
 لكل تحميل، في مجلد التحميل:
-- `<الاسم>.zajil-part`: البيانات.
-- `<الاسم>.zajil-state`: الحالة، بصيغة JSON وترميز UTF-8.
+- `<الاسم>.rassala-part`: البيانات.
+- `<الاسم>.rassala-state`: الحالة، بصيغة JSON وترميز UTF-8.
 
-عند الانتهاء يُعاد تسمية `.zajil-part` إلى `<الاسم>`، ويُحذف ملف الحالة.
+عند الانتهاء يُعاد تسمية `.rassala-part` إلى `<الاسم>`، ويُحذف ملف الحالة.
 
 ## الحقول
 
@@ -66,13 +66,13 @@
 
 0. **لا يقرأ الملفَ إلا صاحبه** (قرار المالك على #28): `url` و`final_url` قد يحملان توكنًا يحتاجه الاستكمال (`?sig=…`)، فيُنشأ الملف المؤقت بـ `zajil_platform::fs::create_private`: صلاحيات `0600` في ماك ولينكس (وفي ماك تُحذف أيضًا قائمة الصلاحيات ACL التي يرثها الملف من المجلد، قبل كتابة أي بايت، لأنها تتجاوز الوضع. وجدتها مراجعة #30)، وفي ويندوز قائمة صلاحيات محمية (لا ترث شيئًا من المجلد) فيها إذن واحد للمستخدم الحالي. وإعادة التسمية فوق الملف القديم تحفظ ذلك. والتوكن لا يُطبع أبدًا.
    - **نافذة صغيرة معروفة في ماك** (موثقة بقرار المالك على [#36](https://github.com/motalim-ai/zajil-download-manager/issues/36)، البند 12): بين إنشاء الملف المؤقت (فارغًا، بصلاحيات `0600`) وحذف قائمة الصلاحيات الموروثة، لحظة قصيرة يبقى فيها الملف بقائمة المجلد. فإذا كان في المجلد إذن موروث يسمح لمستخدم آخر بالقراءة، يستطيع ذلك المستخدم أن يفتح الملف في تلك اللحظة بالضبط. والملف فارغ حينها، **لكن الصلاحيات تُفحص عند الفتح فقط**: من فتحه يبقى قادرًا على قراءة ما يُكتب فيه بعد ذلك، ومنه التوكن.
-     - **ما يسهّل ذلك**: اسم الملف المؤقت معروف مسبقًا (`<الاسم>.zajil-state.tmp`)، والنافذة تتكرر عند كل حفظ، أي كل ثانية تقريبًا أثناء التحميل.
+     - **ما يسهّل ذلك**: اسم الملف المؤقت معروف مسبقًا (`<الاسم>.rassala-state.tmp`)، والنافذة تتكرر عند كل حفظ، أي كل ثانية تقريبًا أثناء التحميل.
      - **ما يلزم للاستغلال**: مستخدم آخر على نفس الجهاز، ومجلد تحميل فيه إذن موروث يسمح له بالقراءة (ليس هذا هو الإعداد الافتراضي في ماك)، وأن يفتح الملف في تلك اللحظة.
      - **الحل الكامل** (لم يُنفذ، ويحتاج تحققًا): إنشاء الملف المؤقت داخل مجلد خاص لا يدخله غير صاحبه، أو إنشاؤه بقائمة صلاحياته من البداية (`openx_np` مع `filesec`).
      - لينكس لا يتأثر: القائمة الافتراضية للمجلد تُورث، لكن الوضع `0600` يحجبها (مختبر في مراجعة #37: مستخدم أعطته القائمة إذن القراءة رُفض). ولا ويندوز (القائمة المحمية تُعطى للملف عند إنشائه نفسه).
-1. البيانات تُثبَّت في `.zajil-part` (`fsync`) **قبل** حفظ حالة تعدّها مكتملة.
+1. البيانات تُثبَّت في `.rassala-part` (`fsync`) **قبل** حفظ حالة تعدّها مكتملة.
 2. الحفظ في خطوة واحدة:
-   - يُحذف أي `<الاسم>.zajil-state.tmp` قديم أولًا. وإذا كان رابطًا رمزيًا، يُحذف الرابط نفسه ولا يُلمس ما يشير إليه.
+   - يُحذف أي `<الاسم>.rassala-state.tmp` قديم أولًا. وإذا كان رابطًا رمزيًا، يُحذف الرابط نفسه ولا يُلمس ما يشير إليه.
    - يُنشأ الملف المؤقت بـ `create_private` (مثل `create_new`)، فيُرفض أي شيء يظهر مكانه في اللحظة نفسها.
    - `fsync`، ثم استبدال الملف القديم (`zajil_platform::fs::replace_file`).
    - في ماك ولينكس: `rename` ثم `fsync` للمجلد (`sync_dir`).
@@ -88,4 +88,4 @@
 
 ## English summary
 
-Schema v1 of `<name>.zajil-state`: a JSON file next to `<name>.zajil-part`. Fields: `format`, `schema_version`, `url`, `final_url`, `validator {etag, last_modified, date}`, `content_length`, `accept_ranges`, `had_credentials` (optional, `false` when absent; never the credentials themselves), `segments [{start, end (inclusive), done}]`, `created_at`, `updated_at` and `checksum`. Only its owner may read it (mode `0600`, or a protected access list for the current user on Windows), because the URL may hold a token that resuming needs; the token is never printed. The checksum is `sha256:` plus the hex SHA-256 of the compact JSON of the state with an empty checksum. Any parse error, unknown field, unknown version, checksum mismatch or impossible segment rejects the file. Writes go through a temporary file, `fsync`, an atomic rename and a folder sync.
+Schema v1 of `<name>.rassala-state`: a JSON file next to `<name>.rassala-part`. Fields: `format`, `schema_version`, `url`, `final_url`, `validator {etag, last_modified, date}`, `content_length`, `accept_ranges`, `had_credentials` (optional, `false` when absent; never the credentials themselves), `segments [{start, end (inclusive), done}]`, `created_at`, `updated_at` and `checksum`. Only its owner may read it (mode `0600`, or a protected access list for the current user on Windows), because the URL may hold a token that resuming needs; the token is never printed. The checksum is `sha256:` plus the hex SHA-256 of the compact JSON of the state with an empty checksum. Any parse error, unknown field, unknown version, checksum mismatch or impossible segment rejects the file. Writes go through a temporary file, `fsync`, an atomic rename and a folder sync.

@@ -13,7 +13,7 @@ pub struct Runs {
 
 pub(super) const RECORD_FILE: &str = "tree";
 const OUT_FILE: &str = "out";
-/// Held (locked) by a live run, so another Zajil never sweeps it.
+/// Held (locked) by a live run, so another Rassala never sweeps it.
 const LOCK_FILE: &str = "lock";
 pub(super) const COOKIE_FILE: &str = "cookies.txt";
 
@@ -25,7 +25,7 @@ impl Runs {
     /// At program start, before any run: ends every process tree a crash
     /// left running, then removes the folders of those runs and their
     /// output folders. Never through a link (the runs folder must be a
-    /// private folder of the user's), never a run another Zajil still runs
+    /// private folder of the user's), never a run another Rassala still runs
     /// (its lock is held), and past a run it cannot remove (the first error
     /// is returned at the end). Blocking.
     pub fn clean_leftovers(&self) -> io::Result<()> {
@@ -60,7 +60,7 @@ fn clean_run(dir: &Path) -> io::Result<()> {
     match zajil_platform::fs::open_regular_nofollow(&dir.join(LOCK_FILE), true) {
         Ok(lock) => match lock.try_lock() {
             Ok(()) => {}
-            // Another Zajil's live run (the app and `zajil`).
+            // Another Rassala's live run (the app and `zajil`).
             Err(std::fs::TryLockError::WouldBlock) => return Ok(()),
             Err(std::fs::TryLockError::Error(err)) => return Err(err),
         },
@@ -112,7 +112,7 @@ pub(super) struct Run {
     /// The output folder is the video's own, kept by [`Run::close`] for
     /// the next run to continue its parts.
     pub(super) keep_out: bool,
-    /// Locked while the run lives: another Zajil's sweep leaves it alone.
+    /// Locked while the run lives: another Rassala's sweep leaves it alone.
     lock: Option<std::fs::File>,
 }
 

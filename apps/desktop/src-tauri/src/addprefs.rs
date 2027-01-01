@@ -148,8 +148,8 @@ mod tests {
     #[test]
     fn only_unfinished_files_are_deleted() {
         let dir = tempfile::tempdir().unwrap();
-        let state = dir.path().join("a.bin.zajil-state");
-        let part = dir.path().join("a.bin.zajil-part");
+        let state = dir.path().join("a.bin.rassala-state");
+        let part = dir.path().join("a.bin.rassala-part");
         std::fs::write(&state, b"{}").unwrap();
         std::fs::write(&part, b"x").unwrap();
         let mut queues = zajil_core::queue::QueuesFile::empty();

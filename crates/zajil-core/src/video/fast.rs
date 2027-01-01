@@ -1,12 +1,12 @@
 //! The fast way for YouTube (owner's decision, 2026-10-29): the formats
 //! yt-dlp's probe found already carry their deciphered links, so the
-//! picture and the sound come down through Zajil's own engine, on several
+//! picture and the sound come down through Rassala's own engine, on several
 //! connections and resumable like any file, and our ffmpeg puts them
 //! together without re-encoding. yt-dlp stays for everything else, and for
 //! a choice this way cannot take (an HLS format, another site's links).
 //!
 //! The parts are written beside the video, as `<name>.f<id>.<ext>` with
-//! the engine's own `.zajil-part` and `.zajil-state`: a paused or cut
+//! the engine's own `.rassala-part` and `.rassala-state`: a paused or cut
 //! download continues from them, with the new links of a new probe.
 
 use std::io::{self, Read};
@@ -23,7 +23,7 @@ const AUDIO_CONNECTIONS: usize = 8;
 /// The most bytes one request asks YouTube for.
 const REQUEST_SIZE: u64 = 10 << 20;
 /// The longest part of a name kept before `.f<id>.<ext>`, in bytes: with
-/// `.zajil-state` it stays far under [`crate::sanitize::MAX_NAME_BYTES`].
+/// `.rassala-state` it stays far under [`crate::sanitize::MAX_NAME_BYTES`].
 const MAX_BASE_BYTES: usize = 120;
 
 /// The link of `format` when this way can take it: an https link on
@@ -182,7 +182,7 @@ fn engine_error(e: crate::engine::Error) -> VideoError {
     match e {
         crate::engine::Error::Stopped { .. } => VideoError::Stopped,
         e => VideoError::Tool(format!(
-            "Zajil's download of the video failed: {}",
+            "Rassala's download of the video failed: {}",
             super::shown_message(&e.to_string())
         )),
     }
@@ -544,7 +544,7 @@ fn exact_size(url: &str) -> Option<u64> {
         .and_then(|(_, v)| v.parse().ok())
 }
 
-/// A video Zajil downloaded its own way and stopped: its page, the ids of
+/// A video Rassala downloaded its own way and stopped: its page, the ids of
 /// its parts, where they are, the video's name, and the program each
 /// part's link was made for (by id).
 #[derive(Debug, Clone, Copy)]
@@ -611,7 +611,7 @@ impl VideoRunner {
                     }
                     let state = files.iter().find(|f| {
                         f.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
-                            n.ends_with(".zajil-state")
+                            n.ends_with(".rassala-state")
                                 && n.strip_prefix(&prefix)
                                     .and_then(|rest| rest.split_once('.'))
                                     .is_some_and(|(found, _)| found == id)
@@ -621,7 +621,7 @@ impl VideoRunner {
                     if !link_still_good(&loaded.final_url, now) {
                         return None;
                     }
-                    let file = state.file_name()?.to_str()?.strip_suffix(".zajil-state")?;
+                    let file = state.file_name()?.to_str()?.strip_suffix(".rassala-state")?;
                     let ext = file.rsplit_once('.')?.1.to_owned();
                     Some(Part {
                         id: id.clone(),
@@ -677,8 +677,8 @@ fn finished_file(dest: &Path, name: &str, id: &str) -> Option<(String, u64)> {
         })
 }
 
-/// The `.zajil-part` and `.zajil-state` files of the parts of `name` in
-/// `dest`: `<base>.f<id>.<ext>.zajil-part`, with an id and an extension of
+/// The `.rassala-part` and `.rassala-state` files of the parts of `name` in
+/// `dest`: `<base>.f<id>.<ext>.rassala-part`, with an id and an extension of
 /// letters, digits and `-` only.
 pub(super) fn part_files(dest: &Path, name: &str) -> Vec<PathBuf> {
     let start = format!("{}.f", base_of(name));
@@ -693,8 +693,8 @@ pub(super) fn part_files(dest: &Path, name: &str) -> Vec<PathBuf> {
                 return false;
             };
             let Some(rest) = rest
-                .strip_suffix(".zajil-part")
-                .or_else(|| rest.strip_suffix(".zajil-state"))
+                .strip_suffix(".rassala-part")
+                .or_else(|| rest.strip_suffix(".rassala-state"))
             else {
                 return false;
             };
@@ -928,13 +928,13 @@ mod tests {
     fn only_this_videos_parts_are_found() {
         let dir = tempfile::tempdir().unwrap();
         for file in [
-            "A b.f299.mp4.zajil-part",
-            "A b.f299.mp4.zajil-state",
-            "A b.f140-1.m4a.zajil-part",
+            "A b.f299.mp4.rassala-part",
+            "A b.f299.mp4.rassala-state",
+            "A b.f140-1.m4a.rassala-part",
             "A b.mp4",
             "A b.f299.mp4",
-            "A bc.f299.mp4.zajil-part",
-            "Other.f140.m4a.zajil-part",
+            "A bc.f299.mp4.rassala-part",
+            "Other.f140.m4a.rassala-part",
         ] {
             std::fs::write(dir.path().join(file), b"").unwrap();
         }
@@ -946,9 +946,9 @@ mod tests {
         assert_eq!(
             found,
             [
-                "A b.f140-1.m4a.zajil-part",
-                "A b.f299.mp4.zajil-part",
-                "A b.f299.mp4.zajil-state"
+                "A b.f140-1.m4a.rassala-part",
+                "A b.f299.mp4.rassala-part",
+                "A b.f299.mp4.rassala-state"
             ]
         );
     }
@@ -961,7 +961,7 @@ mod tests {
         std::fs::write(dir.path().join("A b.f140.m4a"), b"sound").unwrap();
         std::fs::write(dir.path().join("A b.f1400.m4a"), b"other").unwrap();
         std::fs::write(dir.path().join("A b.f137.mp4"), b"").unwrap();
-        std::fs::write(dir.path().join("A b.f137.mp4.zajil-state"), b"").unwrap();
+        std::fs::write(dir.path().join("A b.f137.mp4.rassala-state"), b"").unwrap();
         assert_eq!(
             finished_file(dir.path(), "A b", "140"),
             Some(("A b.f140.m4a".into(), 5))
@@ -992,7 +992,7 @@ mod tests {
         let name = "فيديو ".repeat(60);
         let base = base_of(&name);
         assert!(base.len() <= MAX_BASE_BYTES);
-        let part = format!("{base}.f137.mp4.zajil-state");
+        let part = format!("{base}.f137.mp4.rassala-state");
         assert!(part.len() <= crate::sanitize::MAX_NAME_BYTES);
     }
 }

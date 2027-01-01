@@ -379,7 +379,7 @@ fn the_first_download_of_a_new_category_folder_waits_for_a_busy_pool_and_finishe
 }
 
 /// Review of #41: a change that would make `categories.json` larger than
-/// Zajil reads back is refused, and the file stays as it was.
+/// Rassala reads back is refused, and the file stays as it was.
 #[test]
 fn a_change_too_large_to_read_back_is_refused() {
     let data = tempfile::tempdir().unwrap();

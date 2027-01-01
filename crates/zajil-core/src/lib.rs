@@ -1,4 +1,4 @@
-//! Zajil download engine.
+//! Rassala download engine.
 //!
 //! A UI-less library: it takes commands and reports events, and never prints
 //! or reads user settings (see `docs/ARCHITECTURE.md`).
@@ -49,6 +49,6 @@ pub(crate) fn without_bom(bytes: &[u8]) -> &[u8] {
     bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes)
 }
 
-/// Zajil's version: the workspace's, the one its releases carry (#248: the
+/// Rassala's version: the workspace's, the one its releases carry (#248: the
 /// desktop crate's own is always 0.0.0).
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

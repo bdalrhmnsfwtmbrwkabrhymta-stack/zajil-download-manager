@@ -9,7 +9,7 @@ use zajil_testserver::{FileSpec, TestServer, random_bytes};
 
 #[tokio::test]
 async fn resumes_from_a_relative_state_file_path() {
-    // Review of #17: `cd <folder> && zajil resume name.zajil-state` finished
+    // Review of #17: `cd <folder> && zajil resume name.rassala-state` finished
     // the download, then reported failure (`sync_dir("")`).
     let server = TestServer::http();
     let data = random_bytes(1_000_000, 50);
@@ -31,11 +31,11 @@ async fn resumes_from_a_relative_state_file_path() {
 
     std::env::set_current_dir(dir.path()).unwrap();
     let done = engine
-        .resume("f.bin.zajil-state".as_ref(), &mut |_| {})
+        .resume("f.bin.rassala-state".as_ref(), &mut |_| {})
         .await
         .unwrap();
 
     assert!(done.file.is_absolute(), "{}", done.file.display());
     assert_eq!(fs::read(&done.file).unwrap(), data);
-    assert!(!dir.path().join("f.bin.zajil-state").exists());
+    assert!(!dir.path().join("f.bin.rassala-state").exists());
 }

@@ -96,7 +96,7 @@ mod tests {
     #[test]
     fn written_state_file_is_read() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("f.zajil-state");
+        let path = dir.path().join("f.rassala-state");
         let mut s = state(vec![
             Segment {
                 start: 0,
@@ -120,7 +120,7 @@ mod tests {
     fn missing_or_damaged_file_gives_nothing() {
         let dir = tempfile::tempdir().unwrap();
         assert!(segment_parts(dir.path().join("none").to_string_lossy().into_owned()).is_empty());
-        let damaged = dir.path().join("bad.zajil-state");
+        let damaged = dir.path().join("bad.rassala-state");
         std::fs::write(&damaged, b"{").unwrap();
         assert!(segment_parts(damaged.to_string_lossy().into_owned()).is_empty());
     }

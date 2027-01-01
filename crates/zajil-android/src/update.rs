@@ -1,4 +1,4 @@
-//! Zajil for Android's own update (ADR-0012, section 8; A4): the model of
+//! Rassala for Android's own update (ADR-0012, section 8; A4): the model of
 //! ADR-0011. `latest-android.json` on the `android-channel` pre-release
 //! names the newest version and its APK's SHA-256, and is signed by one of
 //! the project's two update keys (minisign). The app takes an update only
@@ -84,7 +84,7 @@ pub fn checked(
         return Err(refuse("the update file is too long"));
     }
     if !signed(json, signature) {
-        return Err(refuse("the update is not signed by a key of Zajil's"));
+        return Err(refuse("the update is not signed by a key of Rassala's"));
     }
     let raw: Raw =
         serde_json::from_slice(json).map_err(|e| refuse(&format!("not an update file: {e}")))?;
@@ -95,7 +95,7 @@ pub fn checked(
         return Err(refuse("the version is not X.Y.Z"));
     }
     if raw.version_code <= current_version_code {
-        return Err(refuse("not newer than this Zajil"));
+        return Err(refuse("not newer than this Rassala"));
     }
     if raw.apk != format!("zajil-android-{}-arm64-v8a.apk", raw.version) {
         return Err(refuse("not the APK of that version"));

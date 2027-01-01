@@ -182,7 +182,7 @@ pub fn find_js_runtime(
     jsbox.map(|jsbox| JsRuntime::QuickJs { jsbox })
 }
 
-/// Where `zajil-jsbox` is: next to `program` (Zajil's own executable).
+/// Where `zajil-jsbox` is: next to `program` (Rassala's own executable).
 pub fn jsbox_beside(program: &Path) -> Option<PathBuf> {
     let suffix = zajil_platform::target::current().map_or("", |t| t.exe_suffix());
     let jsbox = program.parent()?.join(format!("zajil-jsbox{suffix}"));

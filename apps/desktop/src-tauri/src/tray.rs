@@ -34,7 +34,7 @@ fn menu<R: Runtime, M: Manager<R>>(
 pub fn build<R: Runtime>(app: &tauri::App<R>) -> tauri::Result<()> {
     let tray = TrayIconBuilder::with_id(ID)
         .menu(&menu(app, "افتح زاجِل", "إظهار سلة الإسقاط", "إنهاء زاجِل")?)
-        .tooltip("Zajil")
+        .tooltip("Rassala")
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
             "show" => show_window(app),

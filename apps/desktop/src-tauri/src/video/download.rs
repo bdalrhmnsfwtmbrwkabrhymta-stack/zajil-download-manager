@@ -203,7 +203,7 @@ pub(super) fn start<R: tauri::Runtime>(handle: tauri::AppHandle<R>, id: u64, ask
                 });
             }
         };
-        // Stopped before, Zajil's own way: continued from its parts with
+        // Stopped before, Rassala's own way: continued from its parts with
         // the links saved there, without asking the page again (no yt-dlp,
         // which YouTube may stop without the browser's cookies).
         let saved_ids = match &row.choice {

@@ -10,10 +10,10 @@ use std::time::Duration;
 pub const MAX_ROBOTS_BYTES: usize = 500 * 1024;
 /// The longest `Crawl-delay` honoured (ADR-0010).
 pub const MAX_CRAWL_DELAY: Duration = Duration::from_secs(60);
-/// Our product token: the `User-agent` group meant for Zajil.
+/// Our product token: the `User-agent` group meant for Rassala.
 pub const PRODUCT_TOKEN: &str = "zajil";
 
-/// The rules of one robots.txt for Zajil.
+/// The rules of one robots.txt for Rassala.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Robots {
     rules: Vec<Rule>,
@@ -76,7 +76,7 @@ impl Robots {
                         (for_us, for_star, in_rules) = (false, false, false);
                     }
                     // The product token is the value up to any space or `/`
-                    // (`Zajil/1.0`), compared without case.
+                    // (`Rassala/1.0`), compared without case.
                     let token = value
                         .split(|c: char| c.is_whitespace() || c == '/')
                         .next()
@@ -257,7 +257,7 @@ mod tests {
 
     #[test]
     fn our_group_wins_over_the_default_group() {
-        let r = robots("User-agent: *\nDisallow: /\n\nUser-agent: Zajil\nDisallow: /private/\n");
+        let r = robots("User-agent: *\nDisallow: /\n\nUser-agent: Rassala\nDisallow: /private/\n");
         assert!(r.allows("/public/a.zip"));
         assert!(!r.allows("/private/a.zip"));
     }

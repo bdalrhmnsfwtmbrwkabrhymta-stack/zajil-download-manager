@@ -1,4 +1,4 @@
-//! How Zajil runs yt-dlp (ADR-0009, sections 4 to 6), against a stand-in
+//! How Rassala runs yt-dlp (ADR-0009, sections 4 to 6), against a stand-in
 //! that records what it was given (tests/support/fake_yt_dlp.rs). The
 //! downloads of real HLS, DASH and MP4 with the real tools have their own
 //! tests.
@@ -216,7 +216,7 @@ async fn every_run_ignores_the_user_s_setup_and_puts_the_url_last_after_two_dash
     assert_eq!(Path::new(&a[pos + 1]), s.control);
 }
 
-/// Every option yt-dlp may get from Zajil. A run that passes anything
+/// Every option yt-dlp may get from Rassala. A run that passes anything
 /// else fails this test (ADR-0009: an allow list, not a deny list).
 const ALLOWED: &[&str] = &[
     "--ignore-config",
@@ -1010,7 +1010,7 @@ async fn leftovers_of_a_crash_are_ended_and_removed_at_the_next_start() {
         );
         tokio::time::sleep(std::time::Duration::from_millis(10)).await;
     }
-    // The crashed Zajil is gone: its handle on the tree must not be what
+    // The crashed Rassala is gone: its handle on the tree must not be what
     // ends it.
     std::mem::forget(tree);
 
@@ -1029,7 +1029,7 @@ async fn leftovers_of_a_crash_are_ended_and_removed_at_the_next_start() {
 async fn an_hls_playlist_protected_in_a_way_yt_dlp_misses_is_refused_before_it_runs() {
     // yt-dlp catches FairPlay itself, but hands SAMPLE-AES-CTR with a
     // Widevine key to ffmpeg, which then fails with an unclear message.
-    // Zajil reads the playlist first.
+    // Rassala reads the playlist first.
     let server = zajil_testserver::TestServer::http();
     server.put(
         "/v/widevine.m3u8",
@@ -1350,7 +1350,7 @@ async fn a_choice_the_probe_did_not_find_is_refused() {
 }
 
 /// Review of the video runner: the sweep at the start never follows a link
-/// in place of the runs folder, and leaves a live run of another Zajil
+/// in place of the runs folder, and leaves a live run of another Rassala
 /// alone.
 #[tokio::test]
 async fn the_sweep_follows_no_link_and_leaves_a_live_run_alone() {
@@ -1391,7 +1391,7 @@ async fn the_sweep_follows_no_link_and_leaves_a_live_run_alone() {
 /// The first run after the tools are downloaded (#279): its request fails
 /// (no network), and that is fine once yt-dlp said which request handlers
 /// it loaded; without that line it is not ready, and says why. Every
-/// request went to Zajil's own port on this machine.
+/// request went to Rassala's own port on this machine.
 #[tokio::test]
 async fn the_warm_up_is_done_only_once_yt_dlp_said_it_loaded_its_handlers() {
     let s = setup("warm");

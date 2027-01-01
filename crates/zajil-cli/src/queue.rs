@@ -26,7 +26,7 @@ pub enum QueueCommand {
     /// Add downloads to the end of a queue.
     Add {
         /// The http:// or https:// URLs. A URL with a user name or password
-        /// cannot be queued (Zajil never saves them).
+        /// cannot be queued (Rassala never saves them).
         #[arg(required = true)]
         urls: Vec<String>,
         /// The queue (created if needed).

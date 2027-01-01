@@ -337,7 +337,7 @@ fn leftover_download_folders_are_removed_and_tools_are_kept() {
     let tools_dir = root.path().join("tools");
     fs::create_dir_all(tools_dir.join(".download-0011223344556677")).unwrap();
     fs::write(
-        tools_dir.join(".download-0011223344556677/yt-dlp.zajil-part"),
+        tools_dir.join(".download-0011223344556677/yt-dlp.rassala-part"),
         b"x",
     )
     .unwrap();
@@ -353,7 +353,7 @@ fn leftover_download_folders_are_removed_and_tools_are_kept() {
 
 #[tokio::test]
 async fn an_installed_tool_carries_no_from_the_internet_mark() {
-    // Zajil downloaded the tool and checked its SHA-256: no Gatekeeper or
+    // Rassala downloaded the tool and checked its SHA-256: no Gatekeeper or
     // SmartScreen warning for it (owner's decision on #100). Every other
     // download gets the mark (#90), so first: this system writes it.
     let server = https_server();

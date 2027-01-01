@@ -1,4 +1,4 @@
-//! The runner of yt-dlp for Zajil: its tools, the checks before a run, and
+//! The runner of yt-dlp for Rassala: its tools, the checks before a run, and
 //! the probe of a page.
 
 use std::io;
@@ -105,11 +105,11 @@ impl std::fmt::Debug for Download<'_> {
     }
 }
 
-/// Runs yt-dlp for Zajil.
+/// Runs yt-dlp for Rassala.
 pub struct VideoRunner {
     pub(super) tools: Toolbox,
     pub(super) runs: Runs,
-    /// For Zajil's own requests (the HLS playlists of the DRM check).
+    /// For Rassala's own requests (the HLS playlists of the DRM check).
     pub(super) engine: Engine,
     /// Tests only: a PEM file of the test authority that yt-dlp trusts.
     #[cfg(feature = "test-support")]
@@ -250,7 +250,7 @@ impl VideoRunner {
     /// Starts yt-dlp once without reaching the network (owner's decision,
     /// 2026-10-27): the first start of a newly unpacked yt-dlp is slow, as
     /// the system checks each of its files the first time, so it happens
-    /// while Zajil says it is preparing the tools, not at the first video.
+    /// while Rassala says it is preparing the tools, not at the first video.
     /// The run itself fails (it has no network) and that is fine, once
     /// yt-dlp has said which request handlers it loaded. Without that, or
     /// after [`WARM_UP_TIME`], it is [`VideoError::NotReady`]; a tool that

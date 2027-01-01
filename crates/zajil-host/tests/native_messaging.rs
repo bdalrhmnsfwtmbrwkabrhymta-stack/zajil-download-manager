@@ -95,7 +95,7 @@ fn a_correct_message_reaches_the_app_and_wrong_ones_never_do() {
         }
     );
 
-    // A ping is answered by the host itself, with Zajil's language: Arabic
+    // A ping is answered by the host itself, with Rassala's language: Arabic
     // while there are no settings yet, then what the settings say.
     send(&mut host, br#"{"type":"ping","protocol_version":1}"#);
     assert_eq!(answer(&mut host), Response::pong(Some("ar")));
@@ -168,14 +168,14 @@ fn without_the_app_a_download_is_refused_clearly() {
     send(&mut host, GOOD.as_bytes());
     let response = answer(&mut host);
     assert!(!response.ok);
-    assert_eq!(response.error.as_deref(), Some("Zajil is not running"));
-    // Its code, for the extension to say it in Zajil's language (#264).
+    assert_eq!(response.error.as_deref(), Some("Rassala is not running"));
+    // Its code, for the extension to say it in Rassala's language (#264).
     assert_eq!(response.code.as_deref(), Some("not_running"));
     send(&mut host, br#"{"type":"ping","protocol_version":1}"#);
     assert_eq!(answer(&mut host), Response::pong(Some("ar")));
 }
 
-/// #60: only another start of Zajil asks for its window; from the
+/// #60: only another start of Rassala asks for its window; from the
 /// browser, `zajil-host` refuses it, and the app is never asked.
 #[test]
 fn the_browser_cannot_ask_for_the_window() {
@@ -227,7 +227,7 @@ fn an_app_that_never_answers_does_not_hold_the_browser() {
     assert!(!response.ok);
     assert_eq!(response.code.as_deref(), Some("no_answer"));
     // No detail of the system in it (#264): only what the code says.
-    assert_eq!(response.error.as_deref(), Some("Zajil did not answer"));
+    assert_eq!(response.error.as_deref(), Some("Rassala did not answer"));
     assert!(
         took < zajil_host::CHANNEL_TIMEOUT + Duration::from_secs(5),
         "took {took:?}"

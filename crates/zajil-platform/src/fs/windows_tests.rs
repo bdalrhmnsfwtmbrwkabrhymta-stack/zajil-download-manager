@@ -26,7 +26,7 @@ fn replace_file_waits_for_a_scanner_to_let_go() {
     let dir = std::env::temp_dir().join(format!("zajil-retry-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
-    let (tmp, state) = (dir.join("x.zajil-state.tmp"), dir.join("x.zajil-state"));
+    let (tmp, state) = (dir.join("x.rassala-state.tmp"), dir.join("x.rassala-state"));
     fs::write(&tmp, b"new").unwrap();
     fs::write(&state, b"old").unwrap();
 

@@ -117,7 +117,7 @@ mod imp {
 mod tests {
     use super::*;
 
-    const NASTY: &str = "/tmp/$(touch PWNED)`id`.zip.zajil-state";
+    const NASTY: &str = "/tmp/$(touch PWNED)`id`.zip.rassala-state";
 
     #[test]
     fn posix_quoting_is_literal() {

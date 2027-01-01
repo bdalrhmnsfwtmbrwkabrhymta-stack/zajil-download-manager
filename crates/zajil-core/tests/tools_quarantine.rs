@@ -1,9 +1,9 @@
-//! macOS: a Zajil started by a marked process is marked too (Chrome marks
+//! macOS: a Rassala started by a marked process is marked too (Chrome marks
 //! its own process, and the system marks every program it starts the same
 //! way), and the system then marks every file it, or a program it starts,
 //! writes (`com.apple.quarantine`). Gatekeeper refused yt-dlp's
 //! Python.framework so marked as "damaged" (owner's report before 1.0).
-//! Zajil removes the mark from each tool it checked to be the pinned one,
+//! Rassala removes the mark from each tool it checked to be the pinned one,
 //! and from the folders that hold it: when it installs it, and before each
 //! run (a tool unpacked before this fix).
 //!
@@ -57,7 +57,7 @@ fn marked(root: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// Marks everything under `root`, and `root`, as a Zajil marked before this
+/// Marks everything under `root`, and `root`, as a Rassala marked before this
 /// fix left its tools.
 fn mark_all(root: &Path) {
     origin::mark(root, "https://example.com").unwrap();
@@ -148,7 +148,7 @@ async fn a_marked_zajil_s_tools_carry_no_mark() {
     let ffmpeg = install(&toolbox, Tool::Ffmpeg).await;
     assert_eq!(marked(&tools_dir), Vec::<PathBuf>::new());
 
-    // Tools a marked Zajil unpacked before this fix: the mark is removed
+    // Tools a marked Rassala unpacked before this fix: the mark is removed
     // before they run.
     mark_all(&tools_dir);
     assert_eq!(toolbox.verified(Tool::YtDlp).await.unwrap().path(), yt_dlp);
@@ -157,7 +157,7 @@ async fn a_marked_zajil_s_tools_carry_no_mark() {
 }
 
 /// The real pinned yt-dlp zip, ffmpeg and ffprobe (from the CI, as in
-/// video_real.rs), installed through Zajil's own code by a marked process:
+/// video_real.rs), installed through Rassala's own code by a marked process:
 /// nothing of them is marked, and yt-dlp runs, its first start too.
 #[tokio::test]
 async fn a_marked_zajil_s_real_yt_dlp_runs() {
@@ -217,7 +217,7 @@ async fn a_marked_zajil_s_real_yt_dlp_runs() {
     }
     assert_eq!(marked(&tools_dir), Vec::<PathBuf>::new());
 
-    // Its first start, as Zajil makes it right after the install, then a
+    // Its first start, as Rassala makes it right after the install, then a
     // run of its own.
     let runner = VideoRunner::new(
         toolbox(),

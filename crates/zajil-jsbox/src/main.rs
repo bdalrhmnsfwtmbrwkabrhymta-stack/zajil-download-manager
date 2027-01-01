@@ -1,7 +1,7 @@
 //! `zajil-jsbox`: what yt-dlp runs as QuickJS-NG, to answer YouTube's
 //! JavaScript challenges (ADR-0009, owner's conditions).
 //!
-//! Zajil gives yt-dlp `--js-runtimes quickjs:<this program>`, and the path
+//! Rassala gives yt-dlp `--js-runtimes quickjs:<this program>`, and the path
 //! of the real `qjs` in `ZAJIL_QJS` with its pinned SHA-256 in
 //! `ZAJIL_QJS_SHA256`, checked again here right before it runs. yt-dlp then runs this program in two ways only, and
 //! anything else is refused:
@@ -15,11 +15,11 @@
 //!     allows it;
 //!   - with no environment (`SystemRoot` alone on Windows, to start);
 //!   - with QuickJS's own memory and stack limits, and a time limit after
-//!     which it is ended. It stays in yt-dlp's process tree, with Zajil's
+//!     which it is ended. It stays in yt-dlp's process tree, with Rassala's
 //!     mark, so stopping the run ends it too.
 //!
 //! What the sandbox holds on this system is written to a new file in the
-//! folder named by `ZAJIL_JSBOX_REPORT`, for Zajil to tell the user when it
+//! folder named by `ZAJIL_JSBOX_REPORT`, for Rassala to tell the user when it
 //! is not everything. Nothing is printed but what `qjs` prints: yt-dlp
 //! takes any output on stderr as an error.
 
@@ -89,13 +89,13 @@ fn run(args: Vec<OsString>) -> io::Result<ExitCode> {
             "ZAJIL_QJS is not an absolute path",
         ));
     }
-    // Checked again here, right before it runs (Zajil checked it when the
+    // Checked again here, right before it runs (Rassala checked it when the
     // run began).
     let expected = std::env::var("ZAJIL_QJS_SHA256")
         .map_err(|_| io::Error::new(io::ErrorKind::NotFound, "ZAJIL_QJS_SHA256 is not set"))?;
     check_sha256(&qjs, &expected)?;
     // A new, empty, private folder in the run's temporary folder (TMPDIR,
-    // set by Zajil), for this challenge only.
+    // set by Rassala), for this challenge only.
     let work = std::env::temp_dir().join(format!("js-{}", random_name()?));
     zajil_platform::fs::private_dir(&work)?;
     let mut qjs_args: Vec<OsString> = vec![
@@ -148,7 +148,7 @@ fn run(args: Vec<OsString>) -> io::Result<ExitCode> {
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    // Only what a program needs to start on Windows, and Zajil's mark of
+    // Only what a program needs to start on Windows, and Rassala's mark of
     // this run's tools, so that ending the run (or the next start, after
     // a crash) ends `qjs` too.
     for name in ["SystemRoot", zajil_platform::process::TOKEN_VAR] {
@@ -243,7 +243,7 @@ fn copy_script(from: &Path, to: &Path) -> io::Result<()> {
     if text.len() as u64 > MAX_SCRIPT {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "the challenge is larger than Zajil accepts",
+            "the challenge is larger than Rassala accepts",
         ));
     }
     zajil_platform::fs::create_private(to)?.write_all(&text)

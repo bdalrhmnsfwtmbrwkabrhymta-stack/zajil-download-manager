@@ -158,7 +158,7 @@ fn decode_ext_value(raw: &str) -> Option<String> {
 }
 
 /// A free target in `dir`: the final path and its newly created, empty
-/// `.zajil-part` file. A name is free when none of the final file, its part
+/// `.rassala-part` file. A name is free when none of the final file, its part
 /// file or its state file exists; otherwise `name (1).ext`, `name (2).ext`
 /// and so on are tried.
 pub fn reserve_target(dir: &Path, name: &str) -> Result<(PathBuf, File), ReserveError> {
@@ -206,8 +206,8 @@ pub enum ReserveError {
 }
 
 /// `name (n).ext`, keeping the extension. The stem is cut first so the
-/// result never exceeds [`MAX_NAME_BYTES`] (and so its `.zajil-part` and
-/// `.zajil-state` names stay within the file-system limit), and the result
+/// result never exceeds [`MAX_NAME_BYTES`] (and so its `.rassala-part` and
+/// `.rassala-state` names stay within the file-system limit), and the result
 /// is a name [`sanitize_file_name`] leaves unchanged, which `resume`
 /// requires.
 fn numbered(name: &str, n: u32) -> String {
@@ -379,7 +379,7 @@ mod tests {
     #[test]
     fn numbered_long_names_stay_within_the_limit_and_stay_clean() {
         // Review of #17: a 197–200 byte name became 204 bytes with " (1)",
-        // and `resume` then refused the state file Zajil had written.
+        // and `resume` then refused the state file Rassala had written.
         let stems = ["a".repeat(250), "ملف".repeat(60), "x\u{200C}y".repeat(60)];
         for stem in &stems {
             for total in 190..=MAX_NAME_BYTES {
@@ -395,7 +395,7 @@ mod tests {
                         );
                         assert_eq!(sanitize_file_name(&candidate), candidate);
                         assert!(candidate.contains(&format!("({n})")), "{candidate:?}");
-                        let state = format!("{candidate}.zajil-state.tmp");
+                        let state = format!("{candidate}.rassala-state.tmp");
                         assert!(state.len() <= 255, "{} bytes", state.len());
                     }
                 }
@@ -434,10 +434,10 @@ mod tests {
     fn reserves_a_free_name() {
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(dir.path().join("a.zip"), b"old").unwrap();
-        std::fs::write(dir.path().join("a (1).zip.zajil-state"), b"{}").unwrap();
+        std::fs::write(dir.path().join("a (1).zip.rassala-state"), b"{}").unwrap();
         let (path, _part) = reserve_target(dir.path(), "a.zip").unwrap();
         assert_eq!(path.file_name().unwrap(), "a (2).zip");
-        assert!(dir.path().join("a (2).zip.zajil-part").exists());
+        assert!(dir.path().join("a (2).zip.rassala-part").exists());
         // The part file now blocks the same name.
         let (next, _) = reserve_target(dir.path(), "a.zip").unwrap();
         assert_eq!(next.file_name().unwrap(), "a (3).zip");

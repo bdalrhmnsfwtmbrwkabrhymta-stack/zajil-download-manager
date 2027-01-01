@@ -141,7 +141,7 @@
 
 ## English summary
 
-This document defines version **1.0** of Zajil.
+This document defines version **1.0** of Rassala.
 
 **Version 1.0 includes:**
 - A resumable HTTP(S) engine with a crash-safe state file, plus a CLI.

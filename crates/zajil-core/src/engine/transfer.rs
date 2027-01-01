@@ -53,7 +53,7 @@ pub(super) struct Transfer {
     cleanup: Option<EmptyDownloadCleanup>,
 }
 
-/// Removes a new download's `.zajil-part` and `.zajil-state` when dropped,
+/// Removes a new download's `.rassala-part` and `.rassala-state` when dropped,
 /// unless disarmed. A download that fails or is cancelled before any byte
 /// arrives would otherwise leave files that take the name (the next
 /// download would become `name (1)`) and cannot be resumed usefully.
@@ -66,7 +66,7 @@ pub(super) struct Transfer {
 /// armed share one [`NewDownload`] in an `Arc`: dropping the guard only
 /// marks it abandoned, and the files are removed when the **last** owner
 /// lets go, after the guard and every save are done. Until then the
-/// `.zajil-part` file keeps the name reserved, so a new download takes
+/// `.rassala-part` file keeps the name reserved, so a new download takes
 /// `name (1)` instead. Nothing waits on the async thread.
 pub(crate) struct EmptyDownloadCleanup {
     new: Arc<NewDownload>,

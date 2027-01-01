@@ -178,7 +178,7 @@ async fn a_damaged_state_file_is_refused_and_nothing_is_touched() {
     );
     let dir = tempfile::tempdir().unwrap();
     let state_file = interrupted_download(&server, "/f.bin", dir.path()).await;
-    let part = dir.path().join("f.bin.zajil-part");
+    let part = dir.path().join("f.bin.rassala-part");
     let part_before = fs::read(&part).unwrap();
 
     let text = fs::read_to_string(&state_file).unwrap();
@@ -212,7 +212,7 @@ async fn refuses_a_download_that_another_process_holds() {
     let holder = OpenOptions::new()
         .read(true)
         .write(true)
-        .open(dir.path().join("f.bin.zajil-part"))
+        .open(dir.path().join("f.bin.rassala-part"))
         .unwrap();
     holder.try_lock().unwrap();
     let (result, _) = resume(&state_file).await;
@@ -233,7 +233,7 @@ async fn starts_over_when_the_part_file_is_missing() {
     );
     let dir = tempfile::tempdir().unwrap();
     let state_file = interrupted_download(&server, "/f.bin", dir.path()).await;
-    fs::remove_file(dir.path().join("f.bin.zajil-part")).unwrap();
+    fs::remove_file(dir.path().join("f.bin.rassala-part")).unwrap();
 
     let (result, events) = resume(&state_file).await;
     assert_eq!(restarts(&events), vec![RestartReason::PartFileMissing]);
@@ -328,12 +328,12 @@ async fn interrupted_next_to_a_victim(
 
 #[tokio::test]
 async fn refuses_a_part_file_that_is_a_symbolic_link_out_of_the_folder() {
-    // Review of #17, reproduced: `.zajil-part` replaced by a link to a file
+    // Review of #17, reproduced: `.rassala-part` replaced by a link to a file
     // outside the download folder. Before the fix, resume truncated and
     // overwrote `victim.txt` with 1,000,000 bytes from the server.
     let server = TestServer::http();
     let (_root, dir, state_file, victim) = interrupted_next_to_a_victim(&server).await;
-    let part = dir.join("f.bin.zajil-part");
+    let part = dir.join("f.bin.rassala-part");
     fs::remove_file(&part).unwrap();
     if !symlinks_available(&victim, &part) {
         return;
@@ -356,7 +356,7 @@ async fn refuses_a_part_file_that_is_a_symbolic_link_out_of_the_folder() {
 async fn refuses_a_part_file_that_is_a_hard_link_to_a_file_outside() {
     let server = TestServer::http();
     let (_root, dir, state_file, victim) = interrupted_next_to_a_victim(&server).await;
-    let part = dir.join("f.bin.zajil-part");
+    let part = dir.join("f.bin.rassala-part");
     fs::remove_file(&part).unwrap();
     fs::hard_link(&victim, &part).unwrap();
 
@@ -373,12 +373,12 @@ async fn refuses_a_part_file_that_is_a_hard_link_to_a_file_outside() {
 async fn refuses_a_state_file_that_is_a_symbolic_link() {
     let server = TestServer::http();
     let (root, dir, state_file, _victim) = interrupted_next_to_a_victim(&server).await;
-    let elsewhere = root.path().join("elsewhere.zajil-state");
+    let elsewhere = root.path().join("elsewhere.rassala-state");
     fs::rename(&state_file, &elsewhere).unwrap();
     if !symlinks_available(&elsewhere, &state_file) {
         return;
     }
-    let part_before = fs::read(dir.join("f.bin.zajil-part")).unwrap();
+    let part_before = fs::read(dir.join("f.bin.rassala-part")).unwrap();
 
     let (result, _) = resume(&state_file).await;
 
@@ -386,14 +386,14 @@ async fn refuses_a_state_file_that_is_a_symbolic_link() {
         matches!(result, Err(Error::State(StateError::NotRegularFile(_)))),
         "{result:?}"
     );
-    assert_eq!(fs::read(dir.join("f.bin.zajil-part")).unwrap(), part_before);
+    assert_eq!(fs::read(dir.join("f.bin.rassala-part")).unwrap(), part_before);
 }
 
 #[tokio::test]
 async fn a_temporary_state_file_planted_as_a_link_is_not_followed() {
     let server = TestServer::http();
     let (_root, dir, state_file, victim) = interrupted_next_to_a_victim(&server).await;
-    let tmp = dir.join("f.bin.zajil-state.tmp");
+    let tmp = dir.join("f.bin.rassala-state.tmp");
     if !symlinks_available(&victim, &tmp) {
         return;
     }
@@ -476,8 +476,8 @@ async fn a_last_modified_in_the_same_second_as_the_response_is_not_trusted() {
 async fn a_long_name_that_needed_a_number_can_still_be_resumed() {
     // Review of #17, reproduced: a 197–200 byte name from the server, with a
     // file of that name already in the folder, became `<name> (1).zip` at
-    // 204 bytes; `resume` then refused the state file Zajil had written
-    // ("this is not a Zajil state file").
+    // 204 bytes; `resume` then refused the state file Rassala had written
+    // ("this is not a Rassala state file").
     for length in [197, 198, 200] {
         let name = format!("{}.zip", "a".repeat(length - 4));
         let server = TestServer::http();
@@ -494,7 +494,7 @@ async fn a_long_name_that_needed_a_number_can_still_be_resumed() {
         let state_file = interrupted_download(&server, "/f", dir.path()).await;
         let state_name = state_file.file_name().unwrap().to_str().unwrap();
         assert!(
-            state_name.len() <= 200 + ".zajil-state".len(),
+            state_name.len() <= 200 + ".rassala-state".len(),
             "{length}: {}",
             state_name.len()
         );
@@ -523,7 +523,7 @@ async fn an_unsafe_state_file_name_is_refused_with_the_real_reason() {
     let state_file = interrupted_download(&server, "/f.bin", dir.path()).await;
     let long = dir
         .path()
-        .join(format!("{}.bin.zajil-state", "x".repeat(210)));
+        .join(format!("{}.bin.rassala-state", "x".repeat(210)));
     fs::copy(&state_file, &long).unwrap();
 
     let (result, _) = resume(&long).await;
@@ -531,7 +531,7 @@ async fn an_unsafe_state_file_name_is_refused_with_the_real_reason() {
     assert!(matches!(err, Error::UnsafeName { .. }), "{err}");
     let message = err.to_string();
     assert!(message.contains("200-byte limit"), "{message}");
-    assert!(!message.contains("not a Zajil state file"), "{message}");
+    assert!(!message.contains("not a Rassala state file"), "{message}");
 }
 
 #[tokio::test]
@@ -560,15 +560,15 @@ async fn an_absurd_date_from_the_server_is_ignored_without_panicking() {
 
 #[tokio::test]
 async fn a_windows_reserved_state_file_name_is_refused_with_the_exact_name() {
-    // Final review: the reason said "contains characters Zajil never
+    // Final review: the reason said "contains characters Rassala never
     // writes". The check runs before any file is touched, so these paths do
     // not need to exist (and on Windows could not be created).
     let dir = tempfile::tempdir().unwrap();
     for (file, device) in [
-        ("CON.zajil-state", "CON"),
-        ("nul .txt.zajil-state", "nul"),
-        ("COM1.tar.gz.zajil-state", "COM1"),
-        ("lpt9.zajil-state", "lpt9"),
+        ("CON.rassala-state", "CON"),
+        ("nul .txt.rassala-state", "nul"),
+        ("COM1.tar.gz.rassala-state", "COM1"),
+        ("lpt9.rassala-state", "lpt9"),
     ] {
         let (result, _) = resume(&dir.path().join(file)).await;
         let err = result.unwrap_err();
@@ -579,10 +579,10 @@ async fn a_windows_reserved_state_file_name_is_refused_with_the_exact_name() {
             "{file}: {message}"
         );
     }
-    // Other unclean names say what Zajil would have written instead.
-    let (result, _) = resume(&dir.path().join("a\u{200B}b.zajil-state")).await;
+    // Other unclean names say what Rassala would have written instead.
+    let (result, _) = resume(&dir.path().join("a\u{200B}b.rassala-state")).await;
     let message = result.unwrap_err().to_string();
-    assert!(message.contains("Zajil would write \"ab\""), "{message}");
+    assert!(message.contains("Rassala would write \"ab\""), "{message}");
 }
 
 /// Owner decision on #28: resuming a download that needed a user name and
@@ -619,10 +619,10 @@ async fn resuming_a_download_that_needed_credentials_says_so() {
     }
     // Nothing was touched: the download can still be resumed by hand.
     assert!(state_file.exists());
-    assert!(dir.path().join("f.bin.zajil-part").exists());
+    assert!(dir.path().join("f.bin.rassala-part").exists());
 }
 
-/// The same when the resume has to start over (here the `.zajil-part` is
+/// The same when the resume has to start over (here the `.rassala-part` is
 /// gone): the restart's request is refused with 401 too (review of #29:
 /// this path had no test).
 #[tokio::test]
@@ -641,7 +641,7 @@ async fn a_restart_that_needs_credentials_says_so() {
         Err(Error::Interrupted { state_file, .. }) => state_file,
         other => panic!("expected an interruption, got {other:?}"),
     };
-    fs::remove_file(dir.path().join("f.bin.zajil-part")).unwrap();
+    fs::remove_file(dir.path().join("f.bin.rassala-part")).unwrap();
 
     let (result, events) = resume(&state_file).await;
     assert_eq!(restarts(&events), [RestartReason::PartFileMissing]);

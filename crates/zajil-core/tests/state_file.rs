@@ -58,7 +58,7 @@ fn saving_again_replaces_the_file_and_leaves_no_temporary_file() {
         .unwrap()
         .map(|e| e.unwrap().file_name().into_string().unwrap())
         .collect();
-    assert_eq!(names, vec!["file.bin.zajil-state"]);
+    assert_eq!(names, vec!["file.bin.rassala-state"]);
 }
 
 #[test]
@@ -113,7 +113,7 @@ fn rejects_a_truncated_file() {
 #[test]
 fn rejects_garbage_and_empty_files() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("x.zajil-state");
+    let path = dir.path().join("x.rassala-state");
     for content in [&b""[..], b"\0\0\0\0", b"not json", b"[]"] {
         fs::write(&path, content).unwrap();
         assert!(
@@ -170,7 +170,7 @@ fn rejects_unknown_fields_even_with_a_valid_checksum() {
 #[test]
 fn rejects_impossible_segments_even_with_a_valid_checksum() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("x.zajil-state");
+    let path = dir.path().join("x.rassala-state");
     let mut state = sample();
     state.segments[0].done = 5000; // more than the 1000-byte file
     state.save(&path).unwrap();
@@ -187,7 +187,7 @@ fn segment(start: u64, end: Option<u64>, done: u64) -> Segment {
 /// Saves `segments` (with a valid checksum) and loads them back.
 fn load_segments(len: Option<u64>, segments: Vec<Segment>) -> Result<DownloadState, StateError> {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("x.zajil-state");
+    let path = dir.path().join("x.rassala-state");
     let mut state = sample();
     state.content_length = len;
     state.segments = segments;
@@ -292,7 +292,7 @@ fn huge_numbers_are_refused_without_overflowing() {
 fn a_missing_file_is_an_io_error() {
     let dir = tempfile::tempdir().unwrap();
     assert!(matches!(
-        DownloadState::load(&dir.path().join("none.zajil-state")),
+        DownloadState::load(&dir.path().join("none.rassala-state")),
         Err(StateError::Io(_))
     ));
 }
@@ -322,7 +322,7 @@ fn symlinks_available(target: &Path, link: &Path) -> bool {
 
 #[test]
 fn a_link_planted_at_the_temporary_path_is_not_followed() {
-    // Review of #13: `<name>.zajil-state.tmp` as a link to a file outside
+    // Review of #13: `<name>.rassala-state.tmp` as a link to a file outside
     // the download folder must not be truncated or overwritten.
     let root = tempfile::tempdir().unwrap();
     let dir = root.path().join("downloads");
@@ -330,7 +330,7 @@ fn a_link_planted_at_the_temporary_path_is_not_followed() {
     let victim = root.path().join("victim.txt");
     fs::write(&victim, b"precious").unwrap();
     let path = state_path(&dir.join("file.bin"));
-    let tmp = dir.join("file.bin.zajil-state.tmp");
+    let tmp = dir.join("file.bin.rassala-state.tmp");
     if !symlinks_available(&victim, &tmp) {
         return;
     }
@@ -362,7 +362,7 @@ fn refuses_a_state_file_that_is_a_symbolic_link() {
 #[test]
 fn refuses_an_oversized_state_file() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("x.zajil-state");
+    let path = dir.path().join("x.rassala-state");
     fs::write(&path, vec![b' '; 2 * 1024 * 1024]).unwrap();
     let err = DownloadState::load(&path).unwrap_err();
     assert!(err.to_string().contains("too large"), "{err}");
@@ -370,14 +370,14 @@ fn refuses_an_oversized_state_file() {
 
 /// A v1 state file kept in the repository. It was produced from
 /// docs/STATE-FILE.md alone (by a separate script, not by this code), with
-/// its members in an order unlike the struct's. Every version of Zajil that
+/// its members in an order unlike the struct's. Every version of Rassala that
 /// reads schema v1 must accept it unchanged.
 const GOLDEN_V1: &str = include_str!("fixtures/state-v1.golden.json");
 
 #[test]
 fn the_golden_v1_file_is_always_accepted() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("report.pdf.zajil-state");
+    let path = dir.path().join("report.pdf.rassala-state");
     fs::write(&path, GOLDEN_V1).unwrap();
 
     let state = DownloadState::load(&path).expect("the golden v1 file must load");
@@ -396,7 +396,7 @@ fn the_golden_v1_file_is_always_accepted() {
 #[test]
 fn the_golden_file_still_detects_a_change() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("report.pdf.zajil-state");
+    let path = dir.path().join("report.pdf.rassala-state");
     fs::write(&path, GOLDEN_V1.replace("31457280", "31457281")).unwrap();
     assert!(matches!(
         DownloadState::load(&path),
@@ -465,7 +465,7 @@ fn a_file_without_had_credentials_counts_as_without() {
     let text = fs::read_to_string(&golden).unwrap();
     assert!(!text.contains("had_credentials"));
     let dir = tempfile::tempdir().unwrap();
-    let copy = dir.path().join("f.bin.zajil-state");
+    let copy = dir.path().join("f.bin.rassala-state");
     fs::write(&copy, text).unwrap();
     assert!(!DownloadState::load(&copy).unwrap().had_credentials);
 }

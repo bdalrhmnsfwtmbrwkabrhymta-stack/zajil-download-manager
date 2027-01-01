@@ -262,7 +262,7 @@ fn the_printed_resume_command_cannot_run_code_from_the_file_name() {
     let state_file = fs::read_dir(dir.path())
         .unwrap()
         .map(|e| e.unwrap().path())
-        .find(|p| p.to_string_lossy().ends_with(".zajil-state"))
+        .find(|p| p.to_string_lossy().ends_with(".rassala-state"))
         .unwrap_or_else(|| panic!("no state file: {stderr}"));
     assert!(
         state_file

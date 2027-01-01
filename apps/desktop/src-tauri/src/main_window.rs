@@ -1,5 +1,5 @@
-//! The main window, freed while Zajil runs in the tray (owner's request for
-//! 1.2.3): its web page alone took most of Zajil's memory (about 170 MB of
+//! The main window, freed while Rassala runs in the tray (owner's request for
+//! 1.2.3): its web page alone took most of Rassala's memory (about 170 MB of
 //! WebView2 on Windows, against 20 MB for the program), for a window nobody
 //! sees. Closed into the tray (or the Dock), the window is destroyed, with
 //! the hidden windows made beforehand; the downloads go on without a page.
@@ -75,7 +75,7 @@ fn bounded_inner_size(
     )
 }
 
-/// The main window's state while Zajil runs.
+/// The main window's state while Rassala runs.
 #[derive(Default)]
 pub struct MainWindow {
     /// Closed into the tray: hidden, to be freed.
@@ -91,7 +91,7 @@ pub struct MainWindow {
 }
 
 impl MainWindow {
-    /// Whether the main window was freed on purpose: Zajil goes on with no
+    /// Whether the main window was freed on purpose: Rassala goes on with no
     /// window at all, and must not quit for that.
     pub fn freed(&self) -> bool {
         self.freed.load(Ordering::SeqCst)
@@ -128,16 +128,16 @@ fn free<R: tauri::Runtime>(handle: &tauri::AppHandle<R>) {
         return;
     };
     // Before the window goes: its going must not close the others, nor end
-    // Zajil (`windows::close_with_main`, `lib.rs`).
+    // Rassala (`windows::close_with_main`, `lib.rs`).
     state.freed.store(true, Ordering::SeqCst);
     // The next page is a first one again: it makes the spare windows, and
     // the CI's checks read its «ready».
     app.page_ready.store(false, Ordering::SeqCst);
     crate::windows::drop_spares(handle);
-    // What the page said, Zajil says meanwhile (`in_tray.rs`).
+    // What the page said, Rassala says meanwhile (`in_tray.rs`).
     crate::in_tray::start(handle);
     match main.destroy() {
-        Ok(()) => eprintln!("zajil: the main window is freed while Zajil runs in the tray"),
+        Ok(()) => eprintln!("zajil: the main window is freed while Rassala runs in the tray"),
         Err(err) => {
             state.freed.store(false, Ordering::SeqCst);
             eprintln!("zajil: the main window could not be freed: {err}");
@@ -289,7 +289,7 @@ mod tests {
     // `the_main_window_is_freed_in_the_tray_and_comes_back`.
 
     /// Closed into the tray, the main window is freed, unless a window it
-    /// owns is open; and not while Zajil quits.
+    /// owns is open; and not while Rassala quits.
     #[test]
     fn the_main_window_is_freed_unless_a_window_it_owns_is_open() {
         let data = tempfile::tempdir().unwrap();
@@ -309,7 +309,7 @@ mod tests {
         state.owned.lock().unwrap().clear();
         handle.state::<App>().exiting.store(true, Ordering::SeqCst);
         free(&handle);
-        assert!(!state.freed(), "freed while Zajil quits");
+        assert!(!state.freed(), "freed while Rassala quits");
 
         handle.state::<App>().exiting.store(false, Ordering::SeqCst);
         handle

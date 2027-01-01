@@ -16,7 +16,7 @@ fn runtime(dir: &Path, name: &str, version: &str) -> PathBuf {
 
 #[test]
 fn a_relative_path_entry_is_never_searched() {
-    // A relative entry would find a `deno` in whatever folder Zajil runs.
+    // A relative entry would find a `deno` in whatever folder Rassala runs.
     let dir = tempfile::tempdir().unwrap();
     runtime(dir.path(), "deno", "deno 2.5.0\n");
     let name = dir.path().file_name().unwrap();

@@ -1,4 +1,4 @@
-//! Zajil for Android's own update (ADR-0012, section 8; A4): a good signed
+//! Rassala for Android's own update (ADR-0012, section 8; A4): a good signed
 //! update file for a newer version is taken, and every other is refused.
 
 mod support;

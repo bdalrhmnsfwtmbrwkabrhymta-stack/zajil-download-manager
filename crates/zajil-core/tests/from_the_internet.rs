@@ -36,7 +36,7 @@ async fn a_finished_download_is_marked_as_from_the_internet() {
     } else if cfg!(target_os = "macos") {
         let mark = mark.expect("no com.apple.quarantine on the finished file");
         assert!(
-            mark.starts_with("0081;") && mark.contains(";Zajil;"),
+            mark.starts_with("0081;") && mark.contains(";Rassala;"),
             "{mark}"
         );
     } else if let Some(mark) = mark {

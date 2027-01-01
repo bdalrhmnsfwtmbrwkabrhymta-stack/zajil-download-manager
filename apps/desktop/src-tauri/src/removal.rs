@@ -59,8 +59,8 @@ mod tests {
     #[test]
     fn only_unfinished_files_are_deleted() {
         let dir = tempfile::tempdir().unwrap();
-        let state = dir.path().join("a.bin.zajil-state");
-        let part = dir.path().join("a.bin.zajil-part");
+        let state = dir.path().join("a.bin.rassala-state");
+        let part = dir.path().join("a.bin.rassala-part");
         let finished = dir.path().join("b.bin");
         for f in [&state, &part, &finished] {
             std::fs::write(f, b"x").unwrap();
@@ -92,7 +92,7 @@ mod tests {
     #[test]
     fn a_file_that_comes_back_is_deleted_again() {
         let dir = tempfile::tempdir().unwrap();
-        let state = dir.path().join("a.bin.zajil-state");
+        let state = dir.path().join("a.bin.rassala-state");
         std::fs::write(&state, b"x").unwrap();
         delete_soon(vec![state.clone()]);
         let gone = |within: u32| {

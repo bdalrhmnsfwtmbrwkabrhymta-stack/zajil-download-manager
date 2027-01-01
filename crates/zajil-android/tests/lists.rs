@@ -60,7 +60,7 @@ fn odd_files_are_refused_even_when_signed() {
     for (json, newer_than) in [
         // Not newer.
         (file(5, &entry("ads", "zajil-lists-ads-5.txt.gz", 10)), 5),
-        // A list Zajil does not know, twice the same, none.
+        // A list Rassala does not know, twice the same, none.
         (
             file(
                 6,

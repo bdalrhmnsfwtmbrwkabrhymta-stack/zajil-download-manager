@@ -1,4 +1,4 @@
-//! `zajil video`: video downloads with yt-dlp and Zajil's ffmpeg
+//! `zajil video`: video downloads with yt-dlp and Rassala's ffmpeg
 //! (ADR-0009). The tools are downloaded only after the user agrees
 //! (`zajil video tools install`), and checked before every run.
 
@@ -69,7 +69,7 @@ fn about(tool: Tool) -> &'static str {
     match tool {
         Tool::YtDlp => "yt-dlp, GPLv3+ as built (Unlicense source), from github.com/yt-dlp/yt-dlp",
         Tool::Ffmpeg | Tool::Ffprobe => {
-            "FFmpeg (ffmpeg and ffprobe), LGPL 2.1 or later, Zajil's build with its source, from github.com/motalim-ai/zajil-download-manager"
+            "FFmpeg (ffmpeg and ffprobe), LGPL 2.1 or later, Rassala's build with its source, from github.com/motalim-ai/zajil-download-manager"
         }
         Tool::QuickJs => {
             "QuickJS-NG (qjs), MIT, for YouTube's JavaScript when neither Deno nor Node is installed, run in a sandbox, from github.com/quickjs-ng/quickjs"
@@ -183,7 +183,7 @@ pub async fn run(command: VideoCommand, data_dir: &Path, engine: Engine) -> Exit
                 (.., true) => Choice::AudioOnly,
                 _ => match found.best_choice() {
                     Some(choice) => choice,
-                    None => return crate::fail("the page offers no format Zajil can download"),
+                    None => return crate::fail("the page offers no format Rassala can download"),
                 },
             };
             let dest = match crate::download_dir(dir.as_deref()) {
@@ -284,7 +284,7 @@ async fn install(toolbox: &Toolbox, engine: &Engine, yes: bool, data_dir: &Path)
         println!("The video tools are ready.");
         return ExitCode::SUCCESS;
     }
-    println!("Zajil needs these programs to download videos:");
+    println!("Rassala needs these programs to download videos:");
     let mut described = Vec::new();
     for tool in &missing {
         if !described.contains(&about(*tool)) {
@@ -293,7 +293,7 @@ async fn install(toolbox: &Toolbox, engine: &Engine, yes: bool, data_dir: &Path)
         }
     }
     println!(
-        "Each is checked against the SHA-256 written in Zajil, before it is kept and before every run."
+        "Each is checked against the SHA-256 written in Rassala, before it is kept and before every run."
     );
     if !yes {
         if !std::io::stdin().is_terminal() {
@@ -429,7 +429,7 @@ fn print_formats(video: &Video) {
 /// A playlist item's link as `zajil video formats` lists it, to download
 /// it with `zajil video get` (#150: printed without its query, a YouTube
 /// item was `https://www.youtube.com/watch`, with nothing to download).
-/// Its query is kept, unlike the links Zajil prints elsewhere: these are
+/// Its query is kept, unlike the links Rassala prints elsewhere: these are
 /// the playlist's own page links, listed so the user can use them. A user
 /// name or password is never printed; a link that is not http or https is
 /// printed as the others are.

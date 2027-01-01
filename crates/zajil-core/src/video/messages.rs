@@ -82,7 +82,7 @@ fn attribute(attrs: &str, name: &str) -> Option<String> {
     None
 }
 
-/// The longest HLS playlist Zajil reads for its DRM check.
+/// The longest HLS playlist Rassala reads for its DRM check.
 pub(super) const MAX_PLAYLIST: usize = 4 * 1024 * 1024;
 
 /// Whether a message of yt-dlp says the content is protected: its own

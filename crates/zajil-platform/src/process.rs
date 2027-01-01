@@ -1,16 +1,16 @@
 //! Running a video tool as a tree of processes that ends with it, or with
-//! Zajil (ADR-0009, section 4).
+//! Rassala (ADR-0009, section 4).
 //!
 //! yt-dlp's standalone program is two processes (a loader and Python),
 //! and it starts ffmpeg and a JavaScript runtime under them. Ending only
-//! the process Zajil started would leave the rest running, still able to
+//! the process Rassala started would leave the rest running, still able to
 //! write the cookie file it was given. So every tool runs in a tree of its
 //! own:
 //!
 //! - **Windows:** a Job Object with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`.
 //!   The process is created suspended and joins the job before its first
 //!   instruction, so nothing it starts is ever outside. It is also created
-//!   with `CREATE_NO_WINDOW`: a console of its own that shows no window. When Zajil ends,
+//!   with `CREATE_NO_WINDOW`: a console of its own that shows no window. When Rassala ends,
 //!   however it ends, the system closes the job's handle and ends the
 //!   whole tree.
 //! - **macOS and Linux:** a process group of its own, with `umask 077`, so
@@ -18,11 +18,11 @@
 //!   process also gets `PR_SET_PDEATHSIG` (`SIGTERM`, which the loader
 //!   passes on to Python). That signal follows the *thread* that started
 //!   the process, so every tool is started from one thread that lives as
-//!   long as Zajil. It reaches only that first process, and macOS has no
+//!   long as Rassala. It reaches only that first process, and macOS has no
 //!   such signal at all. So every tree also carries a random token in its
 //!   environment (`ZAJIL_TOOL_RUN`, which yt-dlp passes on to what it
 //!   starts), and each run writes it down as a [`Record`]: the next start
-//!   of Zajil ends every process of the user that carries it
+//!   of Rassala ends every process of the user that carries it
 //!   ([`end_leftover`]), even after the first one is gone and its id
 //!   reused.
 //!
@@ -190,9 +190,9 @@ impl Drop for Tree {
 }
 
 /// Ends every process of the current user that carries `record`'s token,
-/// if any still runs: at Zajil's start, before the folders of earlier runs
+/// if any still runs: at Rassala's start, before the folders of earlier runs
 /// are removed. Nothing to do on Windows, where the job ended the tree
-/// with Zajil.
+/// with Rassala.
 pub fn end_leftover(record: Record) -> io::Result<()> {
     imp::end_leftover(record)
 }
@@ -349,7 +349,7 @@ mod imp {
                 if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGTERM) != 0 {
                     return Err(io::Error::last_os_error());
                 }
-                // Zajil may have died between fork and prctl: then nobody
+                // Rassala may have died between fork and prctl: then nobody
                 // will send the signal, so do not start at all.
                 // (An error from a code: building a message would allocate,
                 // which is not safe between fork and exec.)
@@ -380,7 +380,7 @@ mod imp {
     }
 
     /// The thread every tool starts from (see the module): on Linux the
-    /// death signal follows it, so it must live as long as Zajil.
+    /// death signal follows it, so it must live as long as Rassala.
     mod spawner {
         use std::io;
         use std::process::{Child, Command};
@@ -730,7 +730,7 @@ mod imp {
     fn spawn_in_job(mut command: Command, alone: bool) -> io::Result<(Child, Group)> {
         let job = new_job(alone)?;
         // A tree's first process (yt-dlp, `deno --version`) gets a console
-        // of its own with no window: Zajil has none to share (`windows_subsystem
+        // of its own with no window: Rassala has none to share (`windows_subsystem
         // = "windows"`), so Windows would show one, and what the tree starts
         // shares it. The lone program (QuickJS under `zajil-jsbox`) keeps
         // sharing its parent's. Set here: `creation_flags` replaces, so a

@@ -354,7 +354,7 @@ async fn cancelling_while_retrying_leaves_a_resumable_download_or_nothing() {
     let server = TestServer::http();
     let data = random_bytes(600_000, 309);
     let dir = tempfile::tempdir().unwrap();
-    let state_file = dir.path().join("f.bin.zajil-state");
+    let state_file = dir.path().join("f.bin.rassala-state");
     for (cut, ms) in [0u64, 200_000]
         .into_iter()
         .flat_map(|cut| [0u64, 5, 20, 60, 150, 300, 500, 800, 1200].map(|ms| (cut, ms)))

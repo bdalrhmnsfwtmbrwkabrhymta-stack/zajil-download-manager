@@ -354,7 +354,7 @@ fn the_name_cannot_change_once_the_download_has_started() {
         .update(|q| {
             let item = q.item_mut(started).unwrap();
             item.status = Status::Paused;
-            item.state_file = Some("/x/a.zajil-state".into());
+            item.state_file = Some("/x/a.rassala-state".into());
             q.item_mut(active).unwrap().status = Status::Active;
             q.item_mut(done).unwrap().status = Status::Done;
             Ok(())
@@ -667,7 +667,7 @@ async fn a_long_numbered_user_name_resumes() {
     // The name is within the limit; its suffix goes on top, within the
     // file systems' 255 bytes.
     assert!(
-        state_name.len() <= MAX_NAME_BYTES + ".zajil-state".len(),
+        state_name.len() <= MAX_NAME_BYTES + ".rassala-state".len(),
         "{state_name}"
     );
 

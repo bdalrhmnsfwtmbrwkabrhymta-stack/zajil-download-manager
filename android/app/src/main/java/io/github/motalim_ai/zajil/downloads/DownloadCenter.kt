@@ -139,7 +139,42 @@ class DownloadCenter(private val context: Context) {
         return File(workDir, id.toString())
     }
 
+    /**
+     * Downloads that started before the engine's name left the app's files
+     * still sit on `.zajil-part` and `.zajil-state`; the engine looks for
+     * `.rassala-part` and `.rassala-state` now. Renaming them here, before the
+     * list is read or resumed, keeps an unfinished download resumable
+     * (owner, 2027-01-02: the old name may not show to the user, the
+     * behaviour may not change).
+     */
+    private fun migrateLegacySuffixes() {
+        _list.value.forEach { download ->
+            val files = ArrayList<String>()
+            download.file?.let { files.add(it) }
+            download.video?.streams?.forEach { stream -> stream.file?.let { files.add(it) } }
+            files.forEach { name ->
+                renameLegacy(File("$name.zajil-part"), File("$name.rassala-part"))
+                renameLegacy(File("$name.zajil-state"), File("$name.rassala-state"))
+                // Leftovers moved aside while a file was still open (Windows only,
+                // never on Android) are in the same folder: rename them too, one level.
+                File(name).parentFile?.listFiles()?.forEach { file ->
+                    val at = file.name.indexOf(".zajil-removed-")
+                    if (at > 0 && file.isFile) {
+                        val rest = file.name.substring(at + ".zajil-removed-".length)
+                        renameLegacy(file, File(file.parentFile, file.name.substring(0, at) + ".rassala-removed-" + rest))
+                    }
+                }
+            }
+        }
+    }
+
+    /** The old name to the new one, never over a file that already exists. */
+    private fun renameLegacy(old: File, new: File) {
+        if (old.isFile && !new.exists()) old.renameTo(new)
+    }
+
     init {
+        migrateLegacySuffixes()
         // Before Android 11: what is left in the old shared folder of a download
         // no longer in the list goes, so that its number never takes a new one there.
         legacyWorkDir?.listFiles()?.let { folders ->
@@ -509,10 +544,10 @@ class DownloadCenter(private val context: Context) {
         if (isRunning(download)) return
         if (download.status != Status.Done) {
             // Our own folder: deleting removes a link itself, never its target.
-            download.file?.let { File("$it.zajil-part").delete() }
+            download.file?.let { File("$it.rassala-part").delete() }
             download.stateFile?.let { File(it).delete() }
             download.video?.streams?.forEach { stream ->
-                stream.file?.let { File(it).delete(); File("$it.zajil-part").delete() }
+                stream.file?.let { File(it).delete(); File("$it.rassala-part").delete() }
                 stream.stateFile?.let { File(it).delete() }
             }
             download.file?.let { if (download.video != null) File(it).delete() }
@@ -671,7 +706,7 @@ class DownloadCenter(private val context: Context) {
                         engine.refreshLink(stateFile, format.url)
                     } catch (_: Exception) {
                         // Not the same file after all: that stream starts over.
-                        stream.file?.let { File("$it.zajil-part").delete() }
+                        stream.file?.let { File("$it.rassala-part").delete() }
                         File(stateFile).delete()
                         kept = stream.copy(stateFile = null, done = 0)
                     }

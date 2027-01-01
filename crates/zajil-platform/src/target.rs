@@ -1,7 +1,7 @@
-//! The system and processor this build of Zajil runs on, for choosing the
+//! The system and processor this build of Rassala runs on, for choosing the
 //! right file of a tool to download (ADR-0009).
 
-/// An operating system Zajil runs on.
+/// An operating system Rassala runs on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Os {
     Windows,
@@ -9,7 +9,7 @@ pub enum Os {
     Linux,
 }
 
-/// A processor architecture Zajil is built for.
+/// A processor architecture Rassala is built for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Arch {
     X86_64,
@@ -33,7 +33,7 @@ impl Target {
     }
 }
 
-/// This build's target, or `None` on a system or processor Zajil does not
+/// This build's target, or `None` on a system or processor Rassala does not
 /// ship for (it still builds there, for development).
 pub fn current() -> Option<Target> {
     let os = if cfg!(windows) {
@@ -65,7 +65,7 @@ mod tests {
     #[test]
     fn every_ci_runner_is_a_shipped_target() {
         // The CI runs on Windows, macOS and Linux, x86_64 or arm64: all
-        // targets Zajil ships for, so none may come out as unknown there.
+        // targets Rassala ships for, so none may come out as unknown there.
         let target = current().expect("an unknown target");
         assert_eq!(target.exe_suffix() == ".exe", cfg!(windows));
     }

@@ -1,4 +1,4 @@
-//! A local HTTP and HTTPS server for Zajil's tests. Never shipped.
+//! A local HTTP and HTTPS server for Rassala's tests. Never shipped.
 //!
 //! It serves files from memory and can simulate the hard cases from
 //! `AGENTS.md`: a server that ignores `Range`, a connection cut in the middle,
@@ -1337,7 +1337,7 @@ fn test_ca() -> &'static TestCa {
         let mut params = rcgen::CertificateParams::new(Vec::<String>::new()).expect("params");
         params.distinguished_name.push(
             rcgen::DnType::CommonName,
-            "Zajil temporary test CA (do not trust)",
+            "Rassala temporary test CA (do not trust)",
         );
         params.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Unconstrained);
         params.key_usages = vec![

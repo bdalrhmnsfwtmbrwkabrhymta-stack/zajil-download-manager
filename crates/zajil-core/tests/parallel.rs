@@ -167,7 +167,7 @@ async fn a_server_without_range_support_gets_one_connection() {
     let gets = server.gets("/f.bin");
     assert_eq!(gets.len(), 1);
     assert!(gets[0].range.is_none());
-    let state = DownloadState::load(&dir.path().join("f.bin.zajil-state"));
+    let state = DownloadState::load(&dir.path().join("f.bin.rassala-state"));
     assert!(state.is_err(), "no state file is left");
 }
 
@@ -377,7 +377,7 @@ async fn a_linked_part_file_of_a_parallel_download_is_refused() {
     let outside = tempfile::tempdir().unwrap();
     let victim = outside.path().join("victim.txt");
     fs::write(&victim, b"precious").unwrap();
-    let part = dir.path().join("f.bin.zajil-part");
+    let part = dir.path().join("f.bin.rassala-part");
 
     // A symbolic link and a hard link in place of the part file.
     fs::remove_file(&part).unwrap();

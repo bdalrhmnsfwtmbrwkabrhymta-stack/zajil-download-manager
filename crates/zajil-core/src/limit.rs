@@ -350,7 +350,7 @@ impl Limits {
 
 /// Reads a rate such as `1M`, `500K`, `1.5MiB/s` or `2048` (bytes per
 /// second). `K`, `M` and `G` are powers of 1024 (KiB, MiB, GiB), like the
-/// sizes Zajil shows. `None` for anything else, zero included.
+/// sizes Rassala shows. `None` for anything else, zero included.
 pub fn parse_rate(text: &str) -> Option<u64> {
     let text = text.trim();
     let text = text.strip_suffix("/s").unwrap_or(text).trim_end();

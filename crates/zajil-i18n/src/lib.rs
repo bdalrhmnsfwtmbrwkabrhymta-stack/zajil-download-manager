@@ -1,4 +1,4 @@
-//! Zajil's translations (M4, ADR-0003): Fluent files in `locales/`, one
+//! Rassala's translations (M4, ADR-0003): Fluent files in `locales/`, one
 //! per language, shared by the GUI (which loads the same files with
 //! `@fluent/bundle`, ADR-0008) and the Rust side (the tray menu and the
 //! notifications). The command line stays in English (owner's decision on
@@ -17,7 +17,7 @@
 use fluent_bundle::{FluentArgs, FluentBundle, FluentResource, FluentValue};
 use unic_langid::LanguageIdentifier;
 
-/// The languages Zajil ships, Arabic first.
+/// The languages Rassala ships, Arabic first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Lang {
     Ar,

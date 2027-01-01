@@ -1,4 +1,4 @@
-//! The programs Zajil runs for video downloads (ADR-0009): yt-dlp, our own
+//! The programs Rassala runs for video downloads (ADR-0009): yt-dlp, our own
 //! LGPL build of ffmpeg and ffprobe, and QuickJS-NG for YouTube's
 //! JavaScript challenges (run only through `zajil-jsbox`, in a sandbox).
 //!
@@ -29,7 +29,7 @@ use zajil_platform::target::{Arch, Os, Target};
 
 use crate::engine::{Engine, Error as EngineError, Event, Stop};
 
-/// A program Zajil runs for video downloads.
+/// A program Rassala runs for video downloads.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Tool {
     YtDlp,
@@ -104,12 +104,12 @@ pub struct Archive {
 /// The pinned yt-dlp (`tools/yt-dlp/pins.txt`): its stable version, then
 /// `<os>-<arch> <release file> <sha256>` lines, read strictly
 /// ([`parse_pins`]; a test reads the file of this build). A newer version
-/// comes with a new Zajil release, after its tests pass (ADR-0009, section
+/// comes with a new Rassala release, after its tests pass (ADR-0009, section
 /// 7).
 const YT_DLP_PINS: &str = include_str!("../../../tools/yt-dlp/pins.txt");
 /// The pinned QuickJS-NG (`tools/quickjs/pins.txt`), in the same form.
 const QUICKJS_PINS: &str = include_str!("../../../tools/quickjs/pins.txt");
-/// Zajil's own FFmpeg build (`tools/ffmpeg/pins-ffmpeg.txt` and
+/// Rassala's own FFmpeg build (`tools/ffmpeg/pins-ffmpeg.txt` and
 /// `pins-ffprobe.txt`), in the same form, from the `tools-ffmpeg-<version>`
 /// release of this repository. Both name one version: they share a folder.
 const FFMPEG_PINS: &str = include_str!("../../../tools/ffmpeg/pins-ffmpeg.txt");
@@ -313,14 +313,14 @@ fn from_pins(
     })
 }
 
-/// Where Zajil's FFmpeg build is released (.github/workflows/ffmpeg-release.yml).
+/// Where Rassala's FFmpeg build is released (.github/workflows/ffmpeg-release.yml).
 const FFMPEG_REPOSITORY: &str = "motalim-ai/zajil-download-manager";
 
 /// What a [`Toolbox`] downloads: a tool and a target to the pinned file,
 /// or `None` while that file is not released yet.
 pub type Pins = dyn Fn(Tool, Target) -> Option<Pinned> + Send + Sync;
 
-/// The files pinned in this build of Zajil.
+/// The files pinned in this build of Rassala.
 pub fn pinned(tool: Tool, target: Target) -> Option<Pinned> {
     let pins = match tool {
         Tool::YtDlp => yt_dlp_pins(),
@@ -655,7 +655,7 @@ impl Drop for Staging {
 /// can access, hashing what it copies, and keeps it only if the hash is the
 /// pinned one. A copy, not a rename: the new file carries no mark from the
 /// internet (ADR-0009, section 2; on macOS once [`unmark`] took the one
-/// every file of a marked Zajil gets) and is not the engine's file. The
+/// every file of a marked Rassala gets) and is not the engine's file. The
 /// copy is made in `staging`, this install's own folder on the same volume,
 /// so two installs at once never share a file (review of the video tools).
 fn keep_if_pinned(
@@ -766,7 +766,7 @@ fn zip_path(name: &str) -> Option<Vec<&str>> {
 /// Returns the [`tree_sha256`] of what it unpacked. `program` must be a
 /// file at its top. Blocking.
 ///
-/// Only a zip whose own SHA-256 was the pinned one reaches this in Zajil;
+/// Only a zip whose own SHA-256 was the pinned one reaches this in Rassala;
 /// the checks are there all the same.
 pub fn unpack_zip(file: File, into: &Path, program: &str) -> Result<String, String> {
     let mut zip = zip::ZipArchive::new(file).map_err(|e| format!("not a zip: {e}"))?;
@@ -1099,7 +1099,7 @@ fn check_installed(
     })
 }
 
-/// Removes the mark of the internet from `path` itself, on macOS: a Zajil
+/// Removes the mark of the internet from `path` itself, on macOS: a Rassala
 /// started by a marked process (Chrome, through the extension, before the
 /// host started it through LaunchServices) is marked too, and the system
 /// then marks every file it writes and every file its programs write;
@@ -1222,7 +1222,7 @@ mod tests {
         }
     }
 
-    /// Zajil's FFmpeg build: every target, from this repository's
+    /// Rassala's FFmpeg build: every target, from this repository's
     /// `tools-ffmpeg-<version>` release; ffmpeg and ffprobe of one version
     /// (they share a folder); both Macs the universal file; each file named
     /// as the release names it. The version is FFmpeg's and a build number,
@@ -1264,7 +1264,7 @@ mod tests {
                 }
             }
         }
-        // The FFmpeg notice links the source of the build Zajil downloads
+        // The FFmpeg notice links the source of the build Rassala downloads
         // (ADR-0009, LGPL checklist, item 9).
         let release = format!("releases/tag/tools-ffmpeg-{version})");
         assert!(

@@ -47,7 +47,7 @@ fn sample() -> QueuesFile {
     q.item_mut(d).unwrap().status = Status::Failed;
     q.item_mut(d).unwrap().error = Some("the server answered 404".into());
     q.item_mut(e).unwrap().status = Status::Active;
-    q.item_mut(e).unwrap().state_file = Some(dir("e").join("e.bin.zajil-state"));
+    q.item_mut(e).unwrap().state_file = Some(dir("e").join("e.bin.rassala-state"));
     // Its own number of connections (#211).
     q.set_connections(a, Some(1)).unwrap();
     // `main` with settings of its own too: a new data folder has a default
@@ -254,7 +254,7 @@ fn damaged_or_hostile_files_are_refused_clearly_and_change_nothing() {
     fs::write(&bad, vec![b' '; 16 * 1024 * 1024 + 1]).unwrap();
     refuse("larger than 16 MiB");
     fs::write(&bad, br#"{"format":"zajil-queues","schema_version":1}"#).unwrap();
-    refuse("is not a Zajil queues export");
+    refuse("is not a Rassala queues export");
 
     let mut v = good.clone();
     v["schema_version"] = 2.into();
@@ -371,7 +371,7 @@ fn no_header_ever_goes_into_an_export() {
 }
 
 /// Review of #41: an import, or any change, that would make the queues
-/// file larger than Zajil reads back is refused, and the queues stay
+/// file larger than Rassala reads back is refused, and the queues stay
 /// readable, the user's own included.
 #[test]
 fn nothing_ever_writes_a_queues_file_too_large_to_read_back() {
@@ -389,7 +389,7 @@ fn nothing_ever_writes_a_queues_file_too_large_to_read_back() {
 
     // 60,000 downloads: the export reads (it is small), but the queues
     // file they would make is too large, so the import is refused whole and
-    // nothing changes. No separate count limit: Zajil itself can hold more
+    // nothing changes. No separate count limit: Rassala itself can hold more
     // than such a limit, and it must import its own exports (review of
     // #41, round 2).
     let mut v = good.clone();
@@ -426,7 +426,7 @@ fn nothing_ever_writes_a_queues_file_too_large_to_read_back() {
     assert_eq!(store.load().unwrap().queue("main").unwrap().items.len(), 1);
 }
 
-/// Review of #41: schedules, times and URLs in an export are what Zajil
+/// Review of #41: schedules, times and URLs in an export are what Rassala
 /// itself would write, or the file is refused.
 #[test]
 fn impossible_schedules_times_and_urls_are_refused() {
@@ -677,7 +677,7 @@ fn invisible_characters_are_refused_but_joiners_and_variation_selectors_are_not(
     assert!(check_name("❤️\u{200D}🔥 مفضلة").is_ok());
 }
 
-/// Zajil imports its own exports whatever the URLs hold: an emoji with its
+/// Rassala imports its own exports whatever the URLs hold: an emoji with its
 /// variation selector or a Persian ZWNJ was refused (review of #41, round
 /// 4). What would drive a terminal or reorder text is refused when added,
 /// so it never reaches an export.

@@ -21,7 +21,7 @@ use super::{Engine, Error, Event, Finished, Mismatch, RestartReason, Stop};
 
 impl Engine {
     /// Continues the download described by `state_file`
-    /// (`<folder>/<name>.zajil-state`).
+    /// (`<folder>/<name>.rassala-state`).
     ///
     /// Asks only for the bytes that are not on disk yet, with `Range` and
     /// `If-Range` (RFC 9110 §14.2, §13.1.5). If the server sends the whole

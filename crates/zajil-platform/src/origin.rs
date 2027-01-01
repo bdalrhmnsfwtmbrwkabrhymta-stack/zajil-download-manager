@@ -2,7 +2,7 @@
 //! #84): with it the system warns before a program from the internet runs
 //! (SmartScreen on Windows, Gatekeeper on macOS), and Office opens such a
 //! document in Protected View with its macros blocked. Browsers write it on
-//! every download; so does Zajil, on every finished file.
+//! every download; so does Rassala, on every finished file.
 //!
 //! - Windows: the `Zone.Identifier` stream, with `ZoneId=3` (the Internet
 //!   zone) and `HostUrl`, the link's origin only (no path, no query, which
@@ -16,7 +16,7 @@
 //!
 //! On macOS the system also writes the mark by itself on every file a
 //! marked process writes: Chrome marks its own process, and so every
-//! program it starts, and theirs. [`clear`] removes it from what Zajil
+//! program it starts, and theirs. [`clear`] removes it from what Rassala
 //! checked to be its own (the video tools).
 
 use std::io;
@@ -145,7 +145,7 @@ mod imp {
             let secs = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| d.as_secs());
-            format!("0081;{secs:08x};Zajil;")
+            format!("0081;{secs:08x};Rassala;")
         } else {
             format!("{origin}/")
         }

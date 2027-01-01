@@ -60,7 +60,7 @@ fn good_entries() -> Vec<(&'static str, &'static [u8], u32)> {
     ]
 }
 
-/// The tree SHA-256 of `entries`' files, as Zajil pins it.
+/// The tree SHA-256 of `entries`' files, as Rassala pins it.
 fn tree_of(entries: &[(&str, &[u8], u32)]) -> String {
     let files: Vec<(String, String)> = entries
         .iter()

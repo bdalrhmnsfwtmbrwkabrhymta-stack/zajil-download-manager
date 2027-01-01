@@ -286,7 +286,7 @@ pub(super) fn discard<R: tauri::Runtime>(handle: &tauri::AppHandle<R>, id: u64) 
 /// the tools' download still running, as «Download file info» does.
 pub fn open_window<R: tauri::Runtime>(handle: &tauri::AppHandle<R>) -> tauri::Result<()> {
     let new = handle.get_webview_window(LABEL).is_none();
-    crate::windows::open(handle, LABEL, "Zajil", SIZE)?;
+    crate::windows::open(handle, LABEL, "Rassala", SIZE)?;
     let Some(window) = handle.get_webview_window(LABEL) else {
         return Ok(());
     };

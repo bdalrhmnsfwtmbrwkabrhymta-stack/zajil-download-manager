@@ -17,7 +17,7 @@ fn tool(var: &str) -> Option<PathBuf> {
     }
 }
 
-/// A private run folder, as Zajil makes one: TMPDIR and the reports.
+/// A private run folder, as Rassala makes one: TMPDIR and the reports.
 struct Run {
     dir: tempfile::TempDir,
 }
@@ -57,7 +57,7 @@ impl Run {
     }
 }
 
-/// The SHA-256 of `file`, as Zajil pins it.
+/// The SHA-256 of `file`, as Rassala pins it.
 fn sha256(file: &Path) -> String {
     use sha2::{Digest, Sha256};
     let digest = Sha256::digest(std::fs::read(file).unwrap());
@@ -388,7 +388,7 @@ fn stopping_the_run_s_tree_ends_qjs_too() {
     );
     let mut command = run.jsbox(&qjs);
     command.args(["--script".as_ref(), script.as_os_str()]);
-    // As Zajil runs yt-dlp, which runs the box: one tree.
+    // As Rassala runs yt-dlp, which runs the box: one tree.
     let mut tree = zajil_platform::process::spawn(command).unwrap();
     let beat = || {
         std::fs::read_dir(run.dir.path().join("tmp"))

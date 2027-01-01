@@ -399,7 +399,7 @@ fn near_4_seconds(duration: f64) {
     assert!((3.9..4.2).contains(&duration), "lasts {duration} s");
 }
 
-/// The pinned zip itself (macOS and Windows), installed through Zajil's
+/// The pinned zip itself (macOS and Windows), installed through Rassala's
 /// own code with this build's pins (only its address is the local
 /// server's): its SHA-256, then the tree SHA-256 of pins.txt, then a run.
 /// A wrong pin would break every install, so it fails here first (review of
@@ -569,7 +569,7 @@ async fn protected_hls_downloads_nothing_and_says_why() {
         .await
         .unwrap_err();
     assert!(matches!(err, VideoError::Drm), "{err}");
-    // Widevine: yt-dlp would hand it to ffmpeg; Zajil's check refuses it.
+    // Widevine: yt-dlp would hand it to ffmpeg; Rassala's check refuses it.
     let url = server.url("/hls/widevine.m3u8");
     let video = probe(&s, &url).await;
     let id = video.formats.last().unwrap().id.clone();

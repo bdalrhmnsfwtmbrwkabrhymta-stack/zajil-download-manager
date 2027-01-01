@@ -2,7 +2,7 @@
 //! owner's request: yt-dlp ships in the APK, and is updated from a signed
 //! list with the project's keys).
 //!
-//! The desktop's `tools.json` cannot carry it: Zajil 1.2.2 refuses a list
+//! The desktop's `tools.json` cannot carry it: Rassala 1.2.2 refuses a list
 //! with an unknown target or tool. So Android has `tools-android.json`, in
 //! the same way: signed by one of the project's two update keys (minisign),
 //! with a sequence number that only grows, and never a place to download
@@ -76,7 +76,7 @@ pub fn checked(
         return Err(refuse("the tools list is too long"));
     }
     if !signed(json, signature) {
-        return Err(refuse("the tools list is not signed by a key of Zajil's"));
+        return Err(refuse("the tools list is not signed by a key of Rassala's"));
     }
     let raw: Raw =
         serde_json::from_slice(json).map_err(|e| refuse(&format!("not a tools list: {e}")))?;
@@ -84,7 +84,7 @@ pub fn checked(
         return Err(refuse("not an Android tools list"));
     }
     if raw.sequence <= newer_than {
-        return Err(refuse("not newer than the tools list Zajil has"));
+        return Err(refuse("not newer than the tools list Rassala has"));
     }
     if raw.issued_at.len() > 40 || raw.issued_at.chars().any(char::is_control) {
         return Err(refuse("an odd issued_at"));

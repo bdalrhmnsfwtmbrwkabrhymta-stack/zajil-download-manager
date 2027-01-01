@@ -45,14 +45,14 @@ pub enum Arg {
     Format(String),
     /// Audio only, as m4a (AAC).
     AudioOnlyM4a,
-    /// Prints the final path, once moved, for Zajil to read.
+    /// Prints the final path, once moved, for Rassala to read.
     PrintFinalPath,
-    /// Prints progress in a fixed form Zajil reads.
+    /// Prints progress in a fixed form Rassala reads.
     ProgressTemplate,
     /// The warm-up run ([`VideoRunner::warm_up`]): yt-dlp's verbose header,
     /// which loads every library it has, then a simulated run whose every
     /// request goes, as to a proxy, to this port of `127.0.0.1`, where
-    /// Zajil itself drops each connection: nothing leaves the machine.
+    /// Rassala itself drops each connection: nothing leaves the machine.
     WarmUp(u16),
     /// Tests only ([`VideoRunner::with_test_root`]): trust the system's
     /// store, where the test sets its authority, instead of the list
@@ -68,7 +68,7 @@ pub(super) const WARM_UP_URL: &str = "https://www.youtube.com/watch?v=jNQXAC9IVR
 /// for the first full run of a newly unpacked yt-dlp.
 pub(super) const WARM_UP_TIME: std::time::Duration = std::time::Duration::from_secs(300);
 
-/// The progress line Zajil asks for: a fixed word, then numbers or `NA`.
+/// The progress line Rassala asks for: a fixed word, then numbers or `NA`.
 pub(super) const PROGRESS_PREFIX: &str = "zajil-progress";
 
 impl Arg {
@@ -186,7 +186,7 @@ pub(super) fn base_args() -> Vec<Arg> {
         Arg::NoPluginDirs,
         Arg::NoRemoteComponents,
         Arg::NoCacheDir,
-        // None of yt-dlp's own choosing: only the one Zajil found, if any.
+        // None of yt-dlp's own choosing: only the one Rassala found, if any.
         Arg::NoJsRuntimes,
         Arg::NoColor,
         Arg::EncodingUtf8,
@@ -195,7 +195,7 @@ pub(super) fn base_args() -> Vec<Arg> {
 }
 
 /// Where the checked tools of a run are: our ffmpeg's folder, and the one
-/// JavaScript runtime Zajil found, if any.
+/// JavaScript runtime Rassala found, if any.
 pub(super) fn tool_args(ffmpeg_dir: PathBuf, js: Option<&JsRuntime>) -> Vec<Arg> {
     let mut args = vec![Arg::FfmpegLocation(ffmpeg_dir)];
     args.extend(js.cloned().map(Arg::JsRuntime));

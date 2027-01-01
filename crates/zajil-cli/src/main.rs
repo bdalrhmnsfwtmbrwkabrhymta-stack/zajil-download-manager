@@ -39,7 +39,7 @@ const EXIT_QUIT: u8 = 130;
 #[command(
     name = "zajil",
     version,
-    about = "Zajil Download Manager — command line",
+    about = "Rassala Download Manager — command line",
     after_help = "Exit codes: 0 done, 1 failed, 2 wrong usage, 3 stopped but resumable \
                   (run `zajil resume <state-file>`)."
 )]
@@ -69,7 +69,7 @@ struct Cli {
         value_parser = clap::value_parser!(u32).range(1..=100)
     )]
     tries: u32,
-    /// Where Zajil keeps its queues. Defaults to the system data folder.
+    /// Where Rassala keeps its queues. Defaults to the system data folder.
     #[arg(long, global = true, value_name = "FOLDER")]
     data_dir: Option<PathBuf>,
 }
@@ -93,9 +93,9 @@ enum Command {
         #[arg(long, value_name = "RATE", value_parser = rate)]
         limit: Option<u64>,
     },
-    /// Continue an interrupted download from its .zajil-state file.
+    /// Continue an interrupted download from its .rassala-state file.
     Resume {
-        /// The `<name>.zajil-state` file next to the partial download.
+        /// The `<name>.rassala-state` file next to the partial download.
         state_file: PathBuf,
         /// Speed limit, like `zajil get --limit`.
         #[arg(long, value_name = "RATE", value_parser = rate)]
@@ -117,7 +117,7 @@ enum Command {
         #[command(subcommand)]
         command: category::CategoryCommand,
     },
-    /// Download videos (with yt-dlp and Zajil's ffmpeg, downloaded only
+    /// Download videos (with yt-dlp and Rassala's ffmpeg, downloaded only
     /// after you agree: `zajil video tools install`).
     Video {
         #[command(subcommand)]
@@ -613,8 +613,8 @@ fn describe(reason: RestartReason) -> &'static str {
             "the server gives no reliable way to detect a changed file (no strong ETag or date)"
         }
         RestartReason::NothingDone => "nothing was downloaded yet",
-        RestartReason::PartFileMissing => "the .zajil-part file is missing",
-        RestartReason::PartFileTooShort => "the .zajil-part file is shorter than recorded",
+        RestartReason::PartFileMissing => "the .rassala-part file is missing",
+        RestartReason::PartFileTooShort => "the .rassala-part file is shorter than recorded",
     }
 }
 

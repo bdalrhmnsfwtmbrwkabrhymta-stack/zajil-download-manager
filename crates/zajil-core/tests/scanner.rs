@@ -12,7 +12,7 @@ use zajil_testserver::{FileSpec, TestServer, random_bytes};
 #[tokio::test]
 async fn cancelling_while_an_antivirus_holds_the_first_state_file_leaves_no_files() {
     // Windows Defender scans a file when it is closed. Here the "scanner"
-    // opens the new `.zajil-state.tmp` without FILE_SHARE_DELETE as soon as
+    // opens the new `.rassala-state.tmp` without FILE_SHARE_DELETE as soon as
     // it is written, keeps it for 600 ms, and the scan itself takes 300 ms.
     // On Windows the rename then waits in its retry loop; on macOS and Linux
     // only the 300 ms scan delays it. The download is cancelled at 150 ms,

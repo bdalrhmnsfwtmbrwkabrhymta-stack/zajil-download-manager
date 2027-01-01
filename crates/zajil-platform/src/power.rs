@@ -7,7 +7,7 @@
 //! | macOS | the shut-down Apple event (`kAEShutDown`, `'shut'`) to `loginwindow` (Apple's documented way, Technical Q&A QA1134), sent with `osascript` | `pmset sleepnow` |
 //! | Linux | `systemctl poweroff`, through systemd-logind and its polkit rules | `systemctl suspend` |
 //!
-//! **Safety.** Zajil never calls this unless the user asked for it for one
+//! **Safety.** Rassala never calls this unless the user asked for it for one
 //! queue, and only after a countdown the user can cancel. Tests never call
 //! [`SystemPower`]: they use a mock, and a guard test checks it. As a last
 //! fence, [`SystemPower`] refuses to act while the environment variable

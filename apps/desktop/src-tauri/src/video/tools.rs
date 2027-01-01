@@ -20,7 +20,7 @@ pub struct ToolView {
     /// `yt-dlp`, `ffmpeg` or `ffprobe`.
     pub tool: String,
     pub installed: bool,
-    /// The version Zajil installs.
+    /// The version Rassala installs.
     pub version: Option<String>,
     /// Where it comes from: the host only.
     pub host: Option<String>,
@@ -42,7 +42,7 @@ fn source_of(tool: Tool, pin: Option<&zajil_core::tools::Pinned>) -> String {
     match tool {
         Tool::YtDlp => "https://github.com/yt-dlp/yt-dlp",
         Tool::QuickJs => "https://github.com/quickjs-ng/quickjs",
-        // Our own build, with its exact source, on Zajil's releases.
+        // Our own build, with its exact source, on Rassala's releases.
         Tool::Ffmpeg | Tool::Ffprobe => {
             "https://github.com/motalim-ai/zajil-download-manager/releases"
         }

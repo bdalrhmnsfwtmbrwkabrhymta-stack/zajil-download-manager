@@ -90,7 +90,7 @@ async fn a_download_stopped_after_a_split_resumes_from_its_state() {
         .throttle(MIB);
     server.put("/f.bin", spec);
     let dir = tempfile::tempdir().unwrap();
-    let state_file = dir.path().join("f.bin.zajil-state");
+    let state_file = dir.path().join("f.bin.rassala-state");
 
     // Stop the download once a state with more segments than connections
     // is on disk.

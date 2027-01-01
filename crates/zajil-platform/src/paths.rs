@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use crate::ids::APP_DIR_NAME;
 
-/// Where Zajil keeps its files for the current user.
+/// Where Rassala keeps its files for the current user.
 pub trait AppPaths {
     /// Settings (later: user rules, preferences).
     fn config_dir(&self) -> &Path;

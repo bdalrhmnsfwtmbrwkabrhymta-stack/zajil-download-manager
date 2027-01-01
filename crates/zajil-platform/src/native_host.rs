@@ -17,10 +17,10 @@
 //!
 //! Every supported browser is registered, installed or not: a browser's
 //! folder or key appears only once it has run, and a browser installed
-//! later then finds Zajil's host at once. Registering records each folder
+//! later then finds Rassala's host at once. Registering records each folder
 //! and key it creates (`<data dir>/native-messaging/<browser>.made`), and
 //! makes folders readable by the user only, as the browsers make theirs.
-//! Unregistering removes the manifest and Zajil's registry key, then each
+//! Unregistering removes the manifest and Rassala's registry key, then each
 //! recorded folder or key that is still empty: what was there before
 //! registering stays, even empty, and so does what the browser has put in
 //! since. A record line naming anything but one of these folders or keys
@@ -40,7 +40,7 @@ use std::path::{Path, PathBuf};
 
 use crate::ids::NATIVE_HOST_NAME;
 
-/// The browsers Zajil's extension supports. Brave, Opera and Vivaldi
+/// The browsers Rassala's extension supports. Brave, Opera and Vivaldi
 /// take the Chrome extension (owner's request, 2026-10-30); on macOS each
 /// reads its own folder (the ones other hosts use there:
 /// `BraveSoftware/Brave-Browser`, `com.operasoftware.Opera`, `Vivaldi`). On
@@ -110,13 +110,13 @@ impl Browser {
     }
 }
 
-/// The folder in Zajil's data folder that holds the copy of `zajil-host`
-/// browsers start when Zajil runs from a place that goes away when it
+/// The folder in Rassala's data folder that holds the copy of `zajil-host`
+/// browsers start when Rassala runs from a place that goes away when it
 /// closes ([`fixed_copy`]).
 pub const FIXED_HOST_DIR: &str = "bin";
 
 /// Copies the host program `host` to `dir`, under its own file name, for
-/// browsers to start when `host` sits in a place that goes away when Zajil
+/// browsers to start when `host` sits in a place that goes away when Rassala
 /// closes: an AppImage's mount (#129). Returns the copy's path.
 ///
 /// `dir` is made a folder only this user can change
@@ -125,7 +125,7 @@ pub const FIXED_HOST_DIR: &str = "bin";
 /// else there (another version, a link, a second name of another file) is
 /// replaced whole: the copy is written under a new name, made runnable by
 /// its owner only, and renamed over it, so nothing is written through a
-/// link. The copy is then opened as a program Zajil checks
+/// link. The copy is then opened as a program Rassala checks
 /// ([`crate::fs::open_private_tool`]: a regular file with one name, never a
 /// link, that only this user or root can change) and its SHA-256 checked
 /// again.
@@ -167,7 +167,7 @@ pub fn fixed_copy(host: &Path, dir: &Path) -> io::Result<PathBuf> {
     Ok(copy)
 }
 
-/// The SHA-256 of the program at `path`, read as a program Zajil checks
+/// The SHA-256 of the program at `path`, read as a program Rassala checks
 /// ([`crate::fs::open_private_tool`]); on macOS and Linux it must be one
 /// its owner can run.
 fn copy_digest(path: &Path) -> io::Result<[u8; 32]> {
@@ -194,14 +194,14 @@ fn sha256(bytes: &[u8]) -> [u8; 32] {
 }
 
 /// The file beside the browsers' copy of `zajil-host` ([`fixed_copy`]) that
-/// names the Zajil it starts when Zajil is not running: the program's
+/// names the Rassala it starts when Rassala is not running: the program's
 /// SHA-256 in hex, then its absolute path, one per line. Without it the copy
-/// looked for Zajil beside itself, where it never is, so a download from the
-/// browser failed whenever Zajil was closed (Windows since 1.2.1, and an
+/// looked for Rassala beside itself, where it never is, so a download from the
+/// browser failed whenever Rassala was closed (Windows since 1.2.1, and an
 /// AppImage).
 pub const APP_RECORD: &str = "zajil-program";
 
-/// Records `program` as the Zajil that the copy of the host in `dir` starts
+/// Records `program` as the Rassala that the copy of the host in `dir` starts
 /// ([`app_to_start`]), with its SHA-256: written privately under a new name,
 /// then renamed over the old record.
 pub fn record_app(dir: &Path, program: &Path) -> io::Result<()> {
@@ -233,17 +233,17 @@ pub fn record_app(dir: &Path, program: &Path) -> io::Result<()> {
     written
 }
 
-/// The Zajil recorded in `dir` ([`record_app`]), opened with
+/// The Rassala recorded in `dir` ([`record_app`]), opened with
 /// [`crate::fs::open_program`] and checked against its recorded SHA-256:
 /// the program in a place others may change is started only as it was when
-/// Zajil recorded it. The caller starts it while the returned file is still
+/// Rassala recorded it. The caller starts it while the returned file is still
 /// open, so on Windows nothing can change it in between.
 pub fn app_to_start(dir: &Path) -> io::Result<(PathBuf, std::fs::File)> {
     use std::io::Read;
     let invalid = || {
         io::Error::new(
             io::ErrorKind::InvalidData,
-            "the record of Zajil is not valid",
+            "the record of Rassala is not valid",
         )
     };
     let mut text = String::new();
@@ -260,7 +260,7 @@ pub fn app_to_start(dir: &Path) -> io::Result<(PathBuf, std::fs::File)> {
     if hex(&sha256_of(&mut file)?) != digest {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
-            format!("{} changed since Zajil recorded it", path.display()),
+            format!("{} changed since Rassala recorded it", path.display()),
         ));
     }
     Ok((path, file))
@@ -291,7 +291,7 @@ pub trait NativeHostRegistrar {
     fn register(&self, browser: Browser, host: &Path, allowed: &[&str]) -> io::Result<()>;
     /// Removes the registration; nothing registered is not an error.
     fn unregister(&self, browser: Browser) -> io::Result<()>;
-    /// Whether Zajil's host is registered with `browser`.
+    /// Whether Rassala's host is registered with `browser`.
     fn is_registered(&self, browser: Browser) -> io::Result<bool>;
 }
 
@@ -436,7 +436,7 @@ impl SystemRegistrar {
         }
     }
 
-    /// Windows: the keys registering may create above Zajil's own key,
+    /// Windows: the keys registering may create above Rassala's own key,
     /// outermost first, relative to the registry root. Elsewhere none.
     #[cfg_attr(unix, allow(dead_code))]
     fn key_levels(&self, browser: Browser) -> Vec<String> {
@@ -606,7 +606,7 @@ impl NativeHostRegistrar for SystemRegistrar {
                 let _ = std::fs::remove_dir(at(&base, level));
             }
         }
-        // Zajil's own folder in the data folder, once no record is left.
+        // Rassala's own folder in the data folder, once no record is left.
         let _ = std::fs::remove_dir(&self.manifests);
         Ok(())
     }
@@ -647,7 +647,7 @@ fn at(base: &Path, level: &str) -> PathBuf {
 
 /// `<name>.tmp` next to `path` (`chrome.json.tmp`, `chrome.made.tmp`).
 /// `<name>.<process>-<n>.tmp` next to `path`: its own for each write, so
-/// two registrations at once (two Zajil windows, or the start and the
+/// two registrations at once (two Rassala windows, or the start and the
 /// settings button) never take each other's temporary file.
 fn tmp_path(path: &Path) -> PathBuf {
     use std::sync::atomic::{AtomicU64, Ordering};
@@ -778,7 +778,7 @@ fn manifest_json(browser: Browser, host: &str, allowed: &[&str]) -> String {
         "allowed_origins"
     };
     format!(
-        "{{\n  \"name\": {},\n  \"description\": \"Zajil download manager\",\n  \"path\": {},\n  \"type\": \"stdio\",\n  \"{key}\": [{}]\n}}\n",
+        "{{\n  \"name\": {},\n  \"description\": \"Rassala download manager\",\n  \"path\": {},\n  \"type\": \"stdio\",\n  \"{key}\": [{}]\n}}\n",
         json_string(NATIVE_HOST_NAME),
         json_string(host),
         list.join(", ")
@@ -1107,9 +1107,9 @@ mod tests {
 
     fn host() -> PathBuf {
         std::env::temp_dir().join(if cfg!(windows) {
-            "Zajil \"x\"\\zajil-host.exe"
+            "Rassala \"x\"\\zajil-host.exe"
         } else {
-            "Zajil/zajil-host"
+            "Rassala/zajil-host"
         })
     }
 
@@ -1186,7 +1186,7 @@ mod tests {
         let manifest = r.manifest_path(Browser::Chrome);
         let hosts = manifest.parent().unwrap().to_path_buf();
         let browser_folder = hosts.parent().unwrap().to_path_buf();
-        // Empty, as a folder or key made by someone else before Zajil.
+        // Empty, as a folder or key made by someone else before Rassala.
         std::fs::create_dir_all(&browser_folder).unwrap();
         #[cfg(windows)]
         imp::create(&format!(r"{}\{}", world.root, Browser::Chrome.vendor_key()));
@@ -1199,7 +1199,7 @@ mod tests {
             imp::key_exists(&format!(r"{}\{}", world.root, Browser::Chrome.vendor_key())).unwrap()
         );
 
-        // What the browser puts in a folder Zajil made stays too.
+        // What the browser puts in a folder Rassala made stays too.
         let world = World::new();
         let r = &world.registrar;
         r.register(Browser::Edge, &host(), &[CHROME_ID]).unwrap();
@@ -1235,7 +1235,7 @@ mod tests {
         let record_tmp = leftover(&r.record_path(Browser::Edge));
         std::fs::write(&tmp, "half").unwrap();
         std::fs::write(&record_tmp, "half").unwrap();
-        // Another Zajil may be writing it: registering leaves it.
+        // Another Rassala may be writing it: registering leaves it.
         r.register(Browser::Edge, &host(), &[CHROME_ID]).unwrap();
         assert!(tmp.exists());
         r.unregister(Browser::Edge).unwrap();
@@ -1249,7 +1249,7 @@ mod tests {
         path.with_file_name(name)
     }
 
-    /// Four registrations at once (two Zajil windows, the start and the
+    /// Four registrations at once (two Rassala windows, the start and the
     /// settings button) all succeed, and leave one valid manifest.
     #[test]
     fn registrations_at_once_do_not_take_each_other_s_files() {

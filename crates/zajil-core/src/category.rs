@@ -27,7 +27,7 @@ use crate::state::{checksum_of, now_rfc3339, write_safely};
 
 /// Value of the `format` field.
 pub const FORMAT: &str = "zajil-categories";
-/// The schema this version of Zajil reads and writes.
+/// The schema this version of Rassala reads and writes.
 pub const SCHEMA_VERSION: u32 = 1;
 /// The most categories, extensions or sites anyone needs; more is refused.
 pub const MAX_CATEGORIES: usize = 64;
@@ -95,15 +95,15 @@ pub enum Matched {
 pub enum CategoryError {
     #[error("could not read or write the categories file: {0}")]
     Io(#[from] io::Error),
-    #[error("{} is not a Zajil categories file", .0.display())]
+    #[error("{} is not a Rassala categories file", .0.display())]
     NotACategoriesFile(PathBuf),
     #[error(
-        "{} uses schema version {version}, which this version of Zajil cannot read",
+        "{} uses schema version {version}, which this version of Rassala cannot read",
         path.display()
     )]
     UnsupportedVersion { path: PathBuf, version: u64 },
     #[error(
-        "the categories file {} is damaged ({reason}); Zajil leaves it as it is, so nothing in \
+        "the categories file {} is damaged ({reason}); Rassala leaves it as it is, so nothing in \
          it is lost: move it away to start again with the built-in categories",
         path.display()
     )]
@@ -121,7 +121,7 @@ pub enum CategoryError {
     Invalid(String),
     #[error(
         "this change would make the categories file {bytes} bytes long, more than the \
-         {MAX_FILE_BYTES} bytes Zajil reads back; nothing was changed"
+         {MAX_FILE_BYTES} bytes Rassala reads back; nothing was changed"
     )]
     TooLarge { bytes: usize },
 }
@@ -497,7 +497,7 @@ pub(crate) fn is_display_control(c: char) -> bool {
 /// What a URL a queue holds may never contain: the display controls,
 /// except tab and line breaks, which the URL parser removes anyway (review
 /// of #41, round 5). The same rule for `QueuesFile::add` and imports, so
-/// Zajil imports what it exports.
+/// Rassala imports what it exports.
 pub(crate) fn is_unsafe_in_url(c: char) -> bool {
     is_display_control(c) && !matches!(c, '\t' | '\n' | '\r')
 }
@@ -693,9 +693,9 @@ mod tests {
             "a.js",
             "a.vbs",
             "app.jar",
-            "Zajil.dmg",
+            "Rassala.dmg",
             "a.pkg",
-            "Zajil.app",
+            "Rassala.app",
             "install.sh",
             "report.docm",
             "sheet.xlsm",

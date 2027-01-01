@@ -123,7 +123,7 @@ enum Outcome {
         failed: usize,
         state_file: Option<PathBuf>,
     },
-    /// The server asked to wait longer than Zajil waits, at URL `at`: the
+    /// The server asked to wait longer than Rassala waits, at URL `at`: the
     /// next URLs are on the same server, so the batch stops there.
     Busy {
         at: usize,
@@ -288,7 +288,7 @@ mod tests {
             .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
             .collect();
         left.sort();
-        assert_eq!(left, ["f1.bin", "f2.bin.zajil-part", "f2.bin.zajil-state"]);
+        assert_eq!(left, ["f1.bin", "f2.bin.rassala-part", "f2.bin.rassala-state"]);
 
         // The stopped file resumes to the right content (served at full
         // speed now: the same bytes, so the same validator).
@@ -331,7 +331,7 @@ mod tests {
         assert!(server.gets("/b.bin").is_empty());
     }
 
-    /// A server that asks to wait longer than Zajil waits: the batch stops
+    /// A server that asks to wait longer than Rassala waits: the batch stops
     /// there instead of asking the same server for the next files.
     #[tokio::test(flavor = "multi_thread")]
     async fn a_server_that_asks_to_wait_stops_the_batch() {

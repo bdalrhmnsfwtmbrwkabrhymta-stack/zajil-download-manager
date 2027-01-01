@@ -6,7 +6,7 @@
 //!
 //! The app reaches it at 127.0.0.1 on the device, through `adb reverse`, not
 //! at the emulator's 10.0.2.2: from Android 17 an app needs the "local
-//! network" permission for a private address, and Zajil does not ask for it.
+//! network" permission for a private address, and Rassala does not ask for it.
 //!
 //! - `http://127.0.0.1:8099/<random folder>/file.bin` (printed at start): 50
 //!   MB of random bytes, each connection slowed to 256 KiB/s, so that a

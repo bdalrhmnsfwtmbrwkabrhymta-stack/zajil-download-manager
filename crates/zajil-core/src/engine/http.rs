@@ -66,7 +66,7 @@ pub(super) fn build_client(options: &Options, extra_roots: &[Vec<u8>]) -> Result
         None => builder,
     };
     builder
-        .user_agent(concat!("Zajil/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Rassala/", env!("CARGO_PKG_VERSION")))
         .build()
         .map_err(Error::Http)
 }
@@ -600,7 +600,7 @@ mod tests {
         );
 
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("huge.iso.zajil-state");
+        let path = dir.path().join("huge.iso.rassala-state");
         let mut state = DownloadState::new(
             "http://h/huge.iso".into(),
             "http://h/huge.iso".into(),

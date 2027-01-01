@@ -68,7 +68,7 @@ pub(super) fn is_key(key: &str) -> bool {
 }
 
 /// The part and state files a stopped YouTube download named `name` left
-/// in `dest` (Zajil's own way, `<name>.f<id>.<ext>`), to remove them when
+/// in `dest` (Rassala's own way, `<name>.f<id>.<ext>`), to remove them when
 /// the user cancels it. Blocking.
 pub fn part_files(dest: &Path, name: &str) -> Vec<PathBuf> {
     fast::part_files(dest, name)

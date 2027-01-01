@@ -78,7 +78,7 @@ pub enum QueueEvent {
         until: jiff::Zoned,
     },
     /// Item `item` came from the browser with its cookies, and has none in
-    /// memory (Zajil was restarted): it waits for that browser to give
+    /// memory (Rassala was restarted): it waits for that browser to give
     /// them again (M5). Said at every look while it waits.
     NeedsBrowser {
         item: u64,

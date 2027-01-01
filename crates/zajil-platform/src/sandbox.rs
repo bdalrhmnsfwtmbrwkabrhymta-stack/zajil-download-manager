@@ -29,7 +29,7 @@
 //!
 //! [`Sandbox::enter`] changes the calling process for good on Linux and
 //! Windows: it is for a process made for this (`zajil-jsbox`), never for
-//! Zajil itself.
+//! Rassala itself.
 
 use std::io;
 use std::path::{Path, PathBuf};
@@ -56,7 +56,7 @@ impl Confinement {
 }
 
 /// What the sandbox would hold on this system, found without entering it:
-/// for Zajil, which must not take the sandboxed program's word for it (a
+/// for Rassala, which must not take the sandboxed program's word for it (a
 /// program that is not confined could write its own report).
 pub fn supported() -> Confinement {
     imp::supported()

@@ -5,8 +5,8 @@
 //!    `ETag`, `Last-Modified`, name).
 //! 2. If the size is known, it must fit in the free space of the folder
 //!    before any file is created.
-//! 3. A free name is reserved in the download folder: `<name>.zajil-part`
-//!    (locked while we use it) and `<name>.zajil-state`, and the part file is
+//! 3. A free name is reserved in the download folder: `<name>.rassala-part`
+//!    (locked while we use it) and `<name>.rassala-state`, and the part file is
 //!    given its size (`zajil_platform::fs::allocate`: a sparse file, nothing
 //!    is reserved).
 //! 4. A server that announces ranges, the size and a strong validator gets
@@ -152,7 +152,7 @@ impl Default for Options {
 /// never prints.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Event {
-    /// Data is about to flow for `file` (written to its `.zajil-part` until
+    /// Data is about to flow for `file` (written to its `.rassala-part` until
     /// it finishes), starting at byte `from`.
     Started {
         file: PathBuf,
@@ -199,9 +199,9 @@ pub enum RestartReason {
     NoValidator,
     /// No data had been written yet.
     NothingDone,
-    /// The `.zajil-part` file was missing.
+    /// The `.rassala-part` file was missing.
     PartFileMissing,
-    /// The `.zajil-part` file is shorter than the state says.
+    /// The `.rassala-part` file is shorter than the state says.
     PartFileTooShort,
 }
 
@@ -239,7 +239,7 @@ impl std::fmt::Display for Mismatch {
         match self {
             Mismatch::NoValidator => f.write_str(
                 "the server gave this download no strong validator (ETag or Last-Modified), \
-                 so Zajil cannot tell that another link is the same file",
+                 so Rassala cannot tell that another link is the same file",
             ),
             Mismatch::Size { theirs, ours } => write!(
                 f,
@@ -249,10 +249,10 @@ impl std::fmt::Display for Mismatch {
             ),
             Mismatch::ValidatorKind => f.write_str(
                 "the server describes it differently (an ETag on one side, a date on the \
-                 other), so Zajil cannot tell it is the same file",
+                 other), so Rassala cannot tell it is the same file",
             ),
             Mismatch::NewNoValidator => f.write_str(
-                "the new link has no strong validator, so Zajil cannot tell it is the same file",
+                "the new link has no strong validator, so Rassala cannot tell it is the same file",
             ),
             Mismatch::Version => f.write_str(
                 "the server says it is another version of the file (its validator differs)",
@@ -272,7 +272,7 @@ pub enum Error {
     Http(#[source] reqwest::Error),
     #[error("the server answered {0}")]
     Status(StatusCode),
-    /// A redirect Zajil does not follow: one too many, to a scheme other
+    /// A redirect Rassala does not follow: one too many, to a scheme other
     /// than http and https, or from https to http.
     #[error("{0}")]
     Redirect(String),
@@ -319,7 +319,7 @@ pub enum Error {
     /// in its URL (`had_credentials` in the state file); any other `401` is
     /// [`Error::Status`].
     #[error(
-        "the server asks for a user name and password (401 Unauthorized); Zajil never saves \
+        "the server asks for a user name and password (401 Unauthorized); Rassala never saves \
          them in the state file, so this download cannot be resumed and has to be downloaded \
          again"
     )]
@@ -484,7 +484,7 @@ impl Engine {
     }
 
     /// This engine, with its browser's headers, sent as `agent` (a
-    /// `User-Agent`) instead of Zajil.
+    /// `User-Agent`) instead of Rassala.
     pub fn with_user_agent(&self, agent: Option<&str>) -> Engine {
         self.with_browser((*self.browser).clone().with_user_agent(agent))
     }

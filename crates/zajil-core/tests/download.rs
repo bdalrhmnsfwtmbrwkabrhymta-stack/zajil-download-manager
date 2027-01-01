@@ -242,7 +242,7 @@ async fn a_cut_connection_leaves_a_resumable_state() {
     assert!(state.validator.etag.is_some());
 
     // The bytes recorded as done are exactly the start of the file.
-    let part = fs::read(dir.path().join("cut.bin.zajil-part")).unwrap();
+    let part = fs::read(dir.path().join("cut.bin.rassala-part")).unwrap();
     assert_eq!(&part[..done as usize], &data[..done as usize]);
     assert!(!dir.path().join("cut.bin").exists());
 }
@@ -293,7 +293,7 @@ async fn rejects_unsupported_and_invalid_urls() {
 
 #[tokio::test]
 async fn credentials_in_the_url_are_never_written_to_the_state_file() {
-    // Review of #15: `http://alice:s3cret@…` ended up in `.zajil-state`.
+    // Review of #15: `http://alice:s3cret@…` ended up in `.rassala-state`.
     let server = TestServer::http();
     server.put(
         "/f.bin",
@@ -345,7 +345,7 @@ async fn a_file_that_appears_during_the_download_is_not_overwritten() {
 
 #[tokio::test]
 async fn a_download_that_fails_before_any_byte_leaves_no_orphan_files() {
-    // Review of #15: an empty `.zajil-part` was left behind and took the
+    // Review of #15: an empty `.rassala-part` was left behind and took the
     // name, so the next download became `f (1).bin`.
     let server = TestServer::http();
     server.put(
@@ -422,7 +422,7 @@ async fn a_download_that_fails_after_some_bytes_keeps_its_files() {
     assert!(matches!(err, Error::Interrupted { .. }), "{err}");
     assert_eq!(
         names_in(dir.path()),
-        vec!["f.bin.zajil-part", "f.bin.zajil-state"]
+        vec!["f.bin.rassala-part", "f.bin.rassala-state"]
     );
 }
 
@@ -442,7 +442,7 @@ async fn saving_the_state_never_blocks_the_async_runtime() {
     let data = random_bytes(1_000_000, 70);
     server.put("/f.bin", FileSpec::new(data.clone()).throttle(1_000_000));
     let dir = tempfile::tempdir().unwrap();
-    let state_file = dir.path().join("f.bin.zajil-state");
+    let state_file = dir.path().join("f.bin.rassala-state");
     let engine = Engine::new(Options {
         save_interval: Duration::from_millis(50),
         ..Options::default()
@@ -505,7 +505,7 @@ async fn saving_the_state_never_blocks_the_async_runtime() {
 fn cancelling_during_the_first_state_save_leaves_no_files() {
     // Review of #15, reproduced: a blocking task cannot be cancelled, so a
     // download cancelled while its first state save waited for the blocking
-    // pool removed its files, and then the save wrote `.zajil-state` anyway.
+    // pool removed its files, and then the save wrote `.rassala-state` anyway.
     // Here the pool has one thread, kept busy so the save is still queued
     // when the download is cancelled.
     let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -547,7 +547,7 @@ fn cancelling_during_the_first_state_save_leaves_no_files() {
 
 #[test]
 fn a_new_download_right_after_a_cancelled_one_never_loses_its_data() {
-    // Review of #15, reproduced: the guard removed `.zajil-part` at once,
+    // Review of #15, reproduced: the guard removed `.rassala-part` at once,
     // which freed the name while the cancelled download's save was still
     // queued. A second download then took the same name, and when the old
     // save finished it removed the *second* download's files.
@@ -579,7 +579,7 @@ fn a_new_download_right_after_a_cancelled_one_never_loses_its_data() {
         .await;
         assert!(cancelled.is_err());
         // A's name is still reserved by its part file.
-        assert!(dir.path().join("f.bin.zajil-part").exists());
+        assert!(dir.path().join("f.bin.rassala-part").exists());
 
         // B starts at once, with the same name.
         let done = engine

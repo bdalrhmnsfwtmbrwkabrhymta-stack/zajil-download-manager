@@ -34,7 +34,7 @@ impl SlowSave {
     fn install(self: &Arc<Self>) {
         let me = self.clone();
         test_hooks::set_after_temporary_written(Some(Box::new(move |tmp: &Path| {
-            if !tmp.to_string_lossy().ends_with(".zajil-state.tmp")
+            if !tmp.to_string_lossy().ends_with(".rassala-state.tmp")
                 || !me.armed.swap(false, Ordering::SeqCst)
             {
                 return;
@@ -165,7 +165,7 @@ async fn stop_during_a_slow_save_then_resume_at_once(connections: usize) {
         }) => state_file,
         other => panic!("expected a stop, got {other:?}"),
     };
-    let part = dir.path().join("f.bin.zajil-part");
+    let part = dir.path().join("f.bin.rassala-part");
     assert_unlocked(&part);
     let stopped_at = DownloadState::load(&state_file).unwrap().bytes_done();
     assert!(stopped_at > 0);

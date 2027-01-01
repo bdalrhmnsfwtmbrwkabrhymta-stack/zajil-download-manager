@@ -1,12 +1,12 @@
-//! macOS: the host starts Zajil through LaunchServices, not as its own
+//! macOS: the host starts Rassala through LaunchServices, not as its own
 //! child. Chrome marks its own process (`com.apple.quarantine`), and the
 //! system marks every program it starts the same way, and every file they
-//! write: Zajil's queues, and yt-dlp's Python.framework, which Gatekeeper
+//! write: Rassala's queues, and yt-dlp's Python.framework, which Gatekeeper
 //! then refused as "damaged" (owner's report before 1.0).
 //!
 //! This test stands in for the browser, marked as Chrome marks itself; a
-//! `Zajil.app` of its own, with the real `zajil-host` and a script for the
-//! app, stands in for Zajil.
+//! `Rassala.app` of its own, with the real `zajil-host` and a script for the
+//! app, stands in for Rassala.
 #![cfg(target_os = "macos")]
 
 use std::fs;
@@ -46,11 +46,11 @@ fn serve(data_dir: &Path) -> mpsc::Receiver<Request> {
     rx
 }
 
-/// A `Zajil.app` in `dir`: the real host, and for the app a script that
-/// writes, as Zajil writes its queues, a folder and a file holding the
+/// A `Rassala.app` in `dir`: the real host, and for the app a script that
+/// writes, as Rassala writes its queues, a folder and a file holding the
 /// arguments it was started with.
 fn zajil_app(dir: &Path) -> std::path::PathBuf {
-    let bundle = dir.join("Zajil.app");
+    let bundle = dir.join("Rassala.app");
     let programs = bundle.join("Contents").join("MacOS");
     fs::create_dir_all(&programs).unwrap();
     fs::write(

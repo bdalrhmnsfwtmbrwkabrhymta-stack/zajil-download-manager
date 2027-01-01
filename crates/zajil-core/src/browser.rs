@@ -1,14 +1,14 @@
 //! What the browser extension adds to a download's requests (M5): the
 //! browser's cookies for the download's address, and the page its link was
 //! on. **Kept in memory only**, never in the state file (owner's decision
-//! on #7): after a restart Zajil asks the extension again.
+//! on #7): after a restart Rassala asks the extension again.
 
 use std::sync::Arc;
 
 use reqwest::header::{self, HeaderValue};
 use reqwest::{RequestBuilder, Url};
 
-/// A host the program refuses to download from (Zajil for Android's lists
+/// A host the program refuses to download from (Rassala for Android's lists
 /// of harmful sites): checked before the first request and every redirect.
 pub type HostGuard = Arc<dyn Fn(&str) -> bool + Send + Sync>;
 
@@ -29,7 +29,7 @@ pub struct FromBrowser {
     cookies: Vec<(Origin, HeaderValue)>,
     referer: Option<Url>,
     /// The program a link was made for (YouTube's links of some of its
-    /// apps are refused to another one: 403), in place of Zajil's own.
+    /// apps are refused to another one: 403), in place of Rassala's own.
     user_agent: Option<HeaderValue>,
     /// Hosts never asked for, nor followed to ([`HostGuard`]).
     guard: Option<HostGuard>,
@@ -84,8 +84,8 @@ impl FromBrowser {
         guard(&host).then_some(host)
     }
 
-    /// These headers, sent as `agent` (a `User-Agent`) instead of Zajil;
-    /// none, or one a header cannot hold, keeps Zajil's.
+    /// These headers, sent as `agent` (a `User-Agent`) instead of Rassala;
+    /// none, or one a header cannot hold, keeps Rassala's.
     pub fn with_user_agent(mut self, agent: Option<&str>) -> Self {
         self.user_agent = agent.and_then(|a| HeaderValue::from_str(a).ok());
         self

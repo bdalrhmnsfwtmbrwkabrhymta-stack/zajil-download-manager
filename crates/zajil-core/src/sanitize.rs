@@ -15,7 +15,7 @@ use std::path::{Component, Path, PathBuf};
 pub const FALLBACK_NAME: &str = "download";
 
 /// Longest name we produce, in UTF-8 bytes. Common file systems allow 255;
-/// we keep room for the `.zajil-part` and `.zajil-state` suffixes.
+/// we keep room for the `.rassala-part` and `.rassala-state` suffixes.
 pub const MAX_NAME_BYTES: usize = 200;
 
 /// Longest extension kept when a name is shortened, in UTF-8 bytes.

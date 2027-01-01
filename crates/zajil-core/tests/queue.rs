@@ -701,7 +701,7 @@ async fn an_item_never_resumes_another_downloads_state_file() {
     let b_state = queues.item(b).unwrap().state_file.clone().unwrap();
     assert!(b_state.exists());
 
-    // Even if A still pointed at B's state file (an older Zajil, or a
+    // Even if A still pointed at B's state file (an older Rassala, or a
     // hand edit), it is not resumed: it is another URL.
     server.put("/a/same.bin", FileSpec::new(data_a.clone()));
     store
@@ -1318,7 +1318,7 @@ async fn a_private_window_s_download_that_fails_or_is_taken_out_leaves_nothing()
         })
     };
     let deadline = std::time::Instant::now() + Duration::from_secs(10);
-    while !dir.path().join("slow-private.bin.zajil-part").exists() {
+    while !dir.path().join("slow-private.bin.rassala-part").exists() {
         assert!(std::time::Instant::now() < deadline, "it did not start");
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
@@ -1344,9 +1344,9 @@ async fn a_private_window_s_download_that_fails_or_is_taken_out_leaves_nothing()
         &server.url("/secret-private.bin"),
         dir.path(),
     );
-    let state = dir.path().join("kept.bin.zajil-state");
+    let state = dir.path().join("kept.bin.rassala-state");
     fs::write(&state, b"{}").unwrap();
-    fs::write(dir.path().join("kept.bin.zajil-part"), b"x").unwrap();
+    fs::write(dir.path().join("kept.bin.rassala-part"), b"x").unwrap();
     store
         .update(|q| {
             let item = q.item_mut(id).unwrap();
@@ -1359,7 +1359,7 @@ async fn a_private_window_s_download_that_fails_or_is_taken_out_leaves_nothing()
     assert!(store.load().unwrap().item(id).is_some());
     let mut files = store.update(|q| Ok(q.take_private())).unwrap();
     files.sort();
-    assert_eq!(files, [dir.path().join("kept.bin.zajil-part"), state]);
+    assert_eq!(files, [dir.path().join("kept.bin.rassala-part"), state]);
     assert!(store.load().unwrap().item(id).is_none());
 }
 

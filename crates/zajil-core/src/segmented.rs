@@ -3,7 +3,7 @@
 //! The file is cut into contiguous segments, one per connection to start
 //! with. Every connection ("worker") owns one segment at a time and writes
 //! what it receives at that segment's offset, through the one locked handle
-//! of the `.zajil-part` file (`zajil_platform::fs::write_at`).
+//! of the `.rassala-part` file (`zajil_platform::fs::write_at`).
 //!
 //! Rules that keep the data right:
 //! - A byte range is written only by the worker that owns its segment, and

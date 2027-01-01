@@ -26,7 +26,7 @@ fn only_state_file(dir: &Path) -> PathBuf {
     let states: Vec<PathBuf> = fs::read_dir(dir)
         .unwrap()
         .map(|e| e.unwrap().path())
-        .filter(|p| p.to_string_lossy().ends_with(".zajil-state"))
+        .filter(|p| p.to_string_lossy().ends_with(".rassala-state"))
         .collect();
     assert_eq!(states.len(), 1, "state files: {states:?}");
     states.into_iter().next().unwrap()
@@ -164,13 +164,13 @@ fn resume_works_with_a_relative_path() {
     assert_eq!(out.status.code(), Some(3), "{}", text(&out.stderr));
 
     let out = common::zajil_command()
-        .args(["resume", "f.bin.zajil-state"])
+        .args(["resume", "f.bin.rassala-state"])
         .current_dir(dir.path())
         .output()
         .unwrap();
     assert!(out.status.success(), "{}", text(&out.stderr));
     assert_eq!(fs::read(dir.path().join("f.bin")).unwrap(), data);
-    assert!(!dir.path().join("f.bin.zajil-state").exists());
+    assert!(!dir.path().join("f.bin.rassala-state").exists());
 }
 
 /// M5: `zajil resume --link` goes on from a new link to the same file,
@@ -191,7 +191,7 @@ fn resume_goes_on_from_a_new_link_to_the_same_file() {
         dir.path().to_str().unwrap(),
     ]);
     assert_eq!(out.status.code(), Some(3), "{}", text(&out.stderr));
-    let state_file = dir.path().join("f.bin.zajil-state");
+    let state_file = dir.path().join("f.bin.rassala-state");
     let state = state_file.to_str().unwrap();
 
     server.put(
@@ -227,7 +227,7 @@ fn a_killed_download_resumes_from_the_state_file() {
             .throttle(2 * 1024 * 1024),
     );
     let dir = tempfile::tempdir().unwrap();
-    let state_file = dir.path().join("big.bin.zajil-state");
+    let state_file = dir.path().join("big.bin.rassala-state");
 
     let mut child = common::spawn(
         common::zajil_command()
@@ -296,7 +296,7 @@ fn a_killed_parallel_download_resumes_from_the_state_file() {
             .throttle(512 * 1024),
     );
     let dir = tempfile::tempdir().unwrap();
-    let state_file = dir.path().join("big.bin.zajil-state");
+    let state_file = dir.path().join("big.bin.rassala-state");
 
     let mut child = common::spawn(
         common::zajil_command()
@@ -405,7 +405,7 @@ fn a_resume_that_needs_credentials_says_how_to_download_again() {
     let out = zajil(&["get", &url, "-c", "1", "--tries", "1", "-d", dir_arg]);
     assert_eq!(out.status.code(), Some(3), "{}", text(&out.stderr));
     let state_file = only_state_file(dir.as_path());
-    let part_file = dir.as_path().join(format!("{name}.zajil-part"));
+    let part_file = dir.as_path().join(format!("{name}.rassala-part"));
     assert!(part_file.exists());
 
     let out = zajil(&["resume", state_file.to_str().unwrap()]);
@@ -580,7 +580,7 @@ fn an_invalid_url_never_prints_its_password() {
 #[test]
 fn a_damaged_state_file_is_refused() {
     let dir = tempfile::tempdir().unwrap();
-    let state_file = dir.path().join("x.bin.zajil-state");
+    let state_file = dir.path().join("x.bin.rassala-state");
     fs::write(
         &state_file,
         b"{\"format\":\"zajil-state\",\"schema_version\":1}",

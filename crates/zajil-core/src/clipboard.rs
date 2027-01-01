@@ -14,7 +14,7 @@ pub use zajil_platform::clipboard::Content;
 use crate::category::CategoriesFile;
 
 /// The longest text looked at, as the extension's limit for a URL: longer
-/// text is not a link Zajil would add.
+/// text is not a link Rassala would add.
 pub const MAX_TEXT: usize = 8 * 1024;
 
 /// The link to offer for `text` the user copied: the whole text, without

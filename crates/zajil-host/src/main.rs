@@ -1,4 +1,4 @@
-//! `zajil-host`: the browser starts it for Zajil's extension (ADR-0005).
+//! `zajil-host`: the browser starts it for Rassala's extension (ADR-0005).
 //! It reads the extension's messages from stdin, checks each one
 //! (`zajil_host::parse`), hands a download to the running app over the
 //! user's private channel, and writes every answer to stdout. It never
@@ -12,10 +12,10 @@
 //! its channel.
 //!
 //! A `link` message (M5, `runtime.connectNative`) turns the host into the
-//! extension's link to the app for the rest of its life ([`link`]): Zajil
+//! extension's link to the app for the rest of its life ([`link`]): Rassala
 //! asks that browser for cookies on it. The link never starts the app.
 //!
-//! A `ping` is answered by the host itself, with Zajil's language read from
+//! A `ping` is answered by the host itself, with Rassala's language read from
 //! its settings (read only; the extension's video button speaks it).
 //!
 //! Nothing is written to stderr that the browser would need: Chrome keeps
@@ -68,7 +68,7 @@ fn main() -> ExitCode {
             Ok(Request::Ping { .. }) => {
                 write_json(&mut output, &Response::pong(language(&data_dir)))
             }
-            // Only another start of Zajil asks for its window (#60).
+            // Only another start of Rassala asks for its window (#60).
             Ok(Request::ShowWindow { .. }) => {
                 write_json(&mut output, &Response::refused("not from the browser"))
             }
@@ -175,7 +175,7 @@ fn link(data_dir: &Path, hello: &[u8], mut output: io::StdoutLock<'static>) -> E
     }
 }
 
-/// Zajil's language in its settings (`settings.json` in the data folder;
+/// Rassala's language in its settings (`settings.json` in the data folder;
 /// none yet is the default, Arabic), or none when they cannot be read.
 fn language(data_dir: &Path) -> Option<&'static str> {
     let settings = zajil_core::settings::SettingsStore::new(data_dir)
@@ -257,14 +257,14 @@ fn not_running(err: &io::Error) -> bool {
 
 /// Starts the app installed next to this program, on the same data
 /// folder, detached from the browser: on macOS through LaunchServices when
-/// this program is in Zajil.app ([`open_app`]); elsewhere with no pipes of
+/// this program is in Rassala.app ([`open_app`]); elsewhere with no pipes of
 /// its, its own process group on macOS and Linux, and on Windows out of the
 /// browser's job when the job allows it (Firefox kills its hosts' job when
 /// it closes them).
 ///
-/// This program may be the browsers' copy in Zajil's data folder
+/// This program may be the browsers' copy in Rassala's data folder
 /// (`native_host::fixed_copy`), with no app beside it: then it starts the
-/// Zajil recorded there, only if it is unchanged since
+/// Rassala recorded there, only if it is unchanged since
 /// (`native_host::app_to_start`), and keeps it open until it has started.
 fn start_app(data_dir: &Path) -> Result<(), (HostProblem, String)> {
     let here = std::env::current_exe()
@@ -281,7 +281,7 @@ fn start_app(data_dir: &Path) -> Result<(), (HostProblem, String)> {
         match recorded {
             Some(Ok((app, file))) => (app, Some(file)),
             Some(Err(err)) if err.kind() != io::ErrorKind::NotFound => {
-                return Err((HostProblem::NotFound, format!("the recorded Zajil: {err}")));
+                return Err((HostProblem::NotFound, format!("the recorded Rassala: {err}")));
             }
             _ => {
                 return Err((
@@ -340,9 +340,9 @@ fn app_bundle(here: &Path) -> Option<&Path> {
 /// Starts `bundle` through LaunchServices (`open`), not as this program's
 /// child: Chrome marks its own process, and the system marks every program
 /// it starts the same way, and every file they write
-/// (`com.apple.quarantine`, owner's report before 1.0: Zajil's queues and
+/// (`com.apple.quarantine`, owner's report before 1.0: Rassala's queues and
 /// yt-dlp's Python.framework, which Gatekeeper then refused as "damaged").
-/// A Zajil that LaunchServices starts is not marked. `-n`: a new Zajil on
+/// A Rassala that LaunchServices starts is not marked. `-n`: a new Rassala on
 /// this data folder even if one runs on another, as a start of its program
 /// did. `open` returns once it is started; one that does not within
 /// [`START_PATIENCE`] (a dialog of the system waiting for the user, review
@@ -399,15 +399,15 @@ mod tests {
     fn only_a_program_in_an_app_s_macos_folder_is_in_an_app() {
         assert_eq!(
             app_bundle(Path::new(
-                "/Applications/Zajil.app/Contents/MacOS/zajil-host"
+                "/Applications/Rassala.app/Contents/MacOS/zajil-host"
             )),
-            Some(Path::new("/Applications/Zajil.app"))
+            Some(Path::new("/Applications/Rassala.app"))
         );
         for elsewhere in [
             "/usr/local/bin/zajil-host",
-            "/Applications/Zajil.app/Contents/zajil-host",
-            "/Applications/Zajil/Contents/MacOS/zajil-host",
-            "/Applications/Zajil.app/Other/MacOS/zajil-host",
+            "/Applications/Rassala.app/Contents/zajil-host",
+            "/Applications/Rassala/Contents/MacOS/zajil-host",
+            "/Applications/Rassala.app/Other/MacOS/zajil-host",
             "zajil-host",
         ] {
             assert_eq!(app_bundle(Path::new(elsewhere)), None, "{elsewhere}");

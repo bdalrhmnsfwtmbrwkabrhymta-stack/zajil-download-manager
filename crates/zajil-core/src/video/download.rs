@@ -120,7 +120,7 @@ impl VideoRunner {
         // Checked before any check of the HLS playlists asks for them.
         let choice_args = choice.args()?;
         self.check_hls(request, stop).await?;
-        // YouTube: Zajil's own engine, when the probe's links allow it.
+        // YouTube: Rassala's own engine, when the probe's links allow it.
         if let Some(parts) = fast::parts(choice, request.formats) {
             let parts: Vec<fast::Part> = parts.into_iter().map(fast::Part::of).collect();
             match self
@@ -139,7 +139,7 @@ impl VideoRunner {
                 // Nothing came and nothing was saved before, or YouTube
                 // refused this way: yt-dlp tries.
                 Err(fast::Failed::Untouched(why)) => on_event(VideoEvent::StartedOver(format!(
-                    "Zajil's own way could not go on ({why}); yt-dlp downloads it"
+                    "Rassala's own way could not go on ({why}); yt-dlp downloads it"
                 ))),
             }
         }

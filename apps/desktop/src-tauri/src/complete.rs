@@ -19,7 +19,7 @@ use zajil_core::queue::{Item, QueueEvent, Status, shown_url};
 
 use crate::App;
 
-/// The complete windows' capability: Zajil's events and the yes-or-no
+/// The complete windows' capability: Rassala's events and the yes-or-no
 /// question before a program opens. Added when the app starts.
 pub const CAPABILITY: &str = include_str!("../runtime-capabilities/complete.json");
 

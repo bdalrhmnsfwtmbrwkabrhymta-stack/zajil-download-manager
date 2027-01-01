@@ -79,7 +79,7 @@ pub struct SettingsFile {
     /// offered in the add dialog. Off by default, and when absent.
     #[serde(default)]
     pub clipboard: bool,
-    /// Look for a newer Zajil on GitHub at start (#124): only asks, never
+    /// Look for a newer Rassala on GitHub at start (#124): only asks, never
     /// downloads. Absent in files written before it existed, which counts
     /// as on.
     #[serde(default = "on")]
@@ -125,15 +125,15 @@ pub struct SettingsFile {
 pub enum SettingsError {
     #[error("could not read or write the settings file: {0}")]
     Io(#[from] io::Error),
-    #[error("{} is not a Zajil settings file", .0.display())]
+    #[error("{} is not a Rassala settings file", .0.display())]
     NotASettingsFile(PathBuf),
     #[error(
-        "{} uses schema version {version}, which this version of Zajil cannot read",
+        "{} uses schema version {version}, which this version of Rassala cannot read",
         path.display()
     )]
     UnsupportedVersion { path: PathBuf, version: u64 },
     #[error(
-        "the settings file {} is damaged ({reason}); Zajil leaves it as it is, so nothing in it \
+        "the settings file {} is damaged ({reason}); Rassala leaves it as it is, so nothing in it \
          is lost: move it away to start again with the default settings",
         path.display()
     )]
@@ -299,7 +299,7 @@ pub fn check_proxy(proxy: &str) -> Result<(), String> {
     }
     if !url.username().is_empty() || url.password().is_some() {
         return Err(
-            "a proxy with a user name or password is not supported: Zajil never saves passwords"
+            "a proxy with a user name or password is not supported: Rassala never saves passwords"
                 .into(),
         );
     }

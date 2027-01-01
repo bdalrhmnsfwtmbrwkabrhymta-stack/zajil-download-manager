@@ -4,7 +4,7 @@
 
 <h1>زاجِل لإدارة التحميل</h1>
 
-<p><b>Zajil Download Manager</b></p>
+<p><b>Rassala Download Manager</b></p>
 
 <p dir="rtl">ملفك يصل كاملًا، مهما بعدت المسافة.</p>
 <p dir="ltr">Your file arrives whole, however far it comes from.</p>
@@ -145,25 +145,25 @@ This software uses code of [FFmpeg](https://ffmpeg.org) licensed under the [LGPL
 <p>
 <a href="https://github.com/motalim-ai/zajil-download-manager/releases/latest"><img src="docs/media/btn-download-en.png" height="46" alt="Download Zajil"></a>&nbsp;
 <a href="https://zajil.by-wow.com/en/"><img src="docs/media/btn-site-en.png" height="46" alt="Website: zajil.by-wow.com"></a>&nbsp;
-<a href="#support-en"><img src="docs/media/btn-support-en.png" height="46" alt="Support Zajil"></a>
+<a href="#support-en"><img src="docs/media/btn-support-en.png" height="46" alt="Support Rassala"></a>
 </p>
 
 </div>
 
-## Zajil
+## Rassala
 
-**Zajil** is a free and open-source download manager for **Windows, macOS and Linux**. Its interface is **Arabic first** (right to left), with English in one click.
+**Rassala** is a free and open-source download manager for **Windows, macOS and Linux**. Its interface is **Arabic first** (right to left), with English in one click.
 
-Zajil is Arabic for the **homing pigeon**, which carried messages however far they had to go. That is what we want from the program: your file gets to you whole and sound, even if the connection breaks on the way.
+Rassala is Arabic for the **homing pigeon**, which carried messages however far they had to go. That is what we want from the program: your file gets to you whole and sound, even if the connection breaks on the way.
 
 **[Zajil 1.2.4](https://github.com/motalim-ai/zajil-download-manager/releases/tag/v1.2.4) is out,** with fixes users reported, and «About Zajil» showing its version and checking for an update when asked. From 1.2.3, it is lighter: it lets its window go while in the tray (about 65 MB instead of 400 on macOS), and takes less memory with the window open. From 1.2: signed automatic updates (always with your OK), every video resuming whichever way it downloads, and «Video quality» for a YouTube link you add by hand. From 1.1: YouTube's qualities at once in the extension's button, downloaded and resumed by Zajil's own engine; videos and playlists in queues; Brave, Opera and Vivaldi; and a new look with coloured icons. What comes next is in the [ROADMAP](docs/ROADMAP.md).
 
-## What Zajil does
+## What Rassala does
 
 - **Faster**: it splits a file into parts and downloads them together, up to 32 connections, and when a connection is free it takes half of what is left of the slowest part.
-- **Nothing is lost**: downloads go on after the connection drops or the program closes, and Zajil makes sure the file on the server has not changed.
-- **Videos**: on YouTube the extension's button lists the qualities at once with their sizes, and Zajil downloads the picture and the sound over several connections, resumable. The “Video quality” window shows each quality with its size, “Sound only”, and whole playlists. It never gets around DRM.
-- **From the browser**: an extension for Chrome, Edge and Firefox hands downloads to Zajil, with a “Download video” button over videos.
+- **Nothing is lost**: downloads go on after the connection drops or the program closes, and Rassala makes sure the file on the server has not changed.
+- **Videos**: on YouTube the extension's button lists the qualities at once with their sizes, and Rassala downloads the picture and the sound over several connections, resumable. The “Video quality” window shows each quality with its size, “Sound only”, and whole playlists. It never gets around DRM.
+- **From the browser**: an extension for Chrome, Edge and Firefox hands downloads to Rassala, with a “Download video” button over videos.
 - **Organised**: queues, scheduling by hour and day, speed limits, automatic categories, “Site grabber” and “Batch download”.
 - **Truly Arabic**: the interface was built right to left from the start, in light and dark modes.
 - **Fully private**: no account, no tracking, no analytics, no ads, nothing bundled.
@@ -195,29 +195,29 @@ Real screenshots of the program, in Arabic (test data only):
 
 Get your file from the [latest release](https://github.com/motalim-ai/zajil-download-manager/releases/latest): Windows 10 and 11, macOS 11 or later, Linux (`.deb` and AppImage), and the Chrome, Edge and Firefox extension, with `SHA256SUMS`.
 
-Zajil is **not signed by Apple or Microsoft**, so a warning shows the first time. How to open it on each system, add the extension and check the files is on [the site's download page](https://zajil.by-wow.com/en/download/#install).
+Rassala is **not signed by Apple or Microsoft**, so a warning shows the first time. How to open it on each system, add the extension and check the files is on [the site's download page](https://zajil.by-wow.com/en/download/#install).
 
 Its only official sources are this repository and the site, [zajil.by-wow.com](https://zajil.by-wow.com/en/).
 
 <a name="support-en"></a>
 
-## Support Zajil
+## Support Rassala
 
-Zajil is completely free, with no ads and no paid features, and will stay that way. A donation helps keep it going, but it is never required.
+Rassala is completely free, with no ads and no paid features, and will stay that way. A donation helps keep it going, but it is never required.
 
 <p>
-<a href="https://ko-fi.com/motalim"><img src="https://img.shields.io/badge/Ko--fi-motalim-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Support Zajil on Ko-fi"></a>
-<a href="https://paypal.me/motalimai"><img src="https://img.shields.io/badge/PayPal-motalimai-003087?style=for-the-badge&logo=paypal&logoColor=white" alt="Support Zajil with PayPal"></a>
+<a href="https://ko-fi.com/motalim"><img src="https://img.shields.io/badge/Ko--fi-motalim-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Support Rassala on Ko-fi"></a>
+<a href="https://paypal.me/motalimai"><img src="https://img.shields.io/badge/PayPal-motalimai-003087?style=for-the-badge&logo=paypal&logoColor=white" alt="Support Rassala with PayPal"></a>
 </p>
 
 You can also help for free:
 
-- ⭐ **Star the repository**: it helps others find Zajil.
+- ⭐ **Star the repository**: it helps others find Rassala.
 - 🐞 **Report a problem** or suggest an idea in [Issues](https://github.com/motalim-ai/zajil-download-manager/issues), in Arabic or English.
 - 🌐 **Help with translation**: the interface's text is in the [translation files](locales).
-- 📣 **Tell others about Zajil**, and share the [site](https://zajil.by-wow.com/en/).
+- 📣 **Tell others about Rassala**, and share the [site](https://zajil.by-wow.com/en/).
 
-## What Zajil will not do
+## What Rassala will not do
 
 - Get around any content protection (DRM).
 - Collect any data about you.
@@ -232,7 +232,7 @@ The details are in the [requirements](docs/PRD.md).
 | [docs/PRD.md](docs/PRD.md) | Requirements, who the users are, and what the program does and does not do |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it is built: the engine, the command line, the interface and the extension |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | The milestones and what each must pass |
-| [docs/PARITY.md](docs/PARITY.md) | IDM's public features compared with Zajil's |
+| [docs/PARITY.md](docs/PARITY.md) | IDM's public features compared with Rassala's |
 | [docs/adr/](docs/adr/) | Architecture decision records |
 | [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) | Licences of the libraries |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute, and the clean-room rule |
@@ -245,4 +245,4 @@ Zajil is free software under [GPL-3.0-or-later](LICENSE). For video, Zajil downl
 
 ## Notice
 
-Zajil is an independent clean-room project. It is not affiliated with Tonec or Internet Download Manager (IDM). It was written from scratch, from published standards and the browsers' official documentation only. See the [clean-room rule](CONTRIBUTING.md).
+Rassala is an independent clean-room project. It is not affiliated with Tonec or Internet Download Manager (IDM). It was written from scratch, from published standards and the browsers' official documentation only. See the [clean-room rule](CONTRIBUTING.md).

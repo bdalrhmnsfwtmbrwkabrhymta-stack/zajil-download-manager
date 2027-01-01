@@ -1,4 +1,4 @@
-//! How Zajil stops: the downloads record their progress first, on a
+//! How Rassala stops: the downloads record their progress first, on a
 //! request to exit, a stop signal, or the end of a Windows session.
 
 #[cfg(windows)]
@@ -14,7 +14,7 @@ use crate::{App, saving};
 /// How long the program waits for the downloads to record their progress
 /// when it is closed.
 pub(crate) const STOP_WAIT: Duration = Duration::from_secs(5);
-/// At the end of a Windows session, how long Zajil waits at most for its
+/// At the end of a Windows session, how long Rassala waits at most for its
 /// downloads to stop and its writes to end before ending its process
 /// (#81). Usually far less (the downloads stopped within 0.2 s in #81's
 /// runs); past it, a write is not waited for: every file is replaced in
@@ -109,9 +109,9 @@ pub(crate) async fn exit_on_signal(handle: tauri::AppHandle, mut signals: StopSi
 /// process is ended at once: its usual exit waited seconds for WebView2
 /// (#81). Only here: the other ways of quitting exit as before.
 ///
-/// Heard on a hidden window of Zajil's own, with no page
+/// Heard on a hidden window of Rassala's own, with no page
 /// (`zajil_platform::session::watch_session_end`), so it is heard while the
-/// main window is freed in the tray (`main_window.rs`) and Zajil shows none;
+/// main window is freed in the tray (`main_window.rs`) and Rassala shows none;
 /// and on the main window too while there is one, as before (Windows may
 /// ask it first).
 #[cfg(windows)]

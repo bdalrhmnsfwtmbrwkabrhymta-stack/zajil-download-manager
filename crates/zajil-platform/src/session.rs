@@ -21,7 +21,7 @@ use std::io;
 /// Runs `on_end` when the session ends, inside the window's answer to
 /// `WM_ENDSESSION` (the process may be ended right after it returns).
 /// `window` is the window's handle (`HWND`). `WM_QUERYENDSESSION` is
-/// answered "yes": Zajil never holds a shutdown back.
+/// answered "yes": Rassala never holds a shutdown back.
 #[cfg(windows)]
 pub fn on_session_end(window: isize, on_end: Box<dyn Fn() + Send + 'static>) -> io::Result<()> {
     imp::on_session_end(window, on_end)
@@ -123,8 +123,8 @@ mod imp {
     /// would go with its owner), no parent (a child hears no session end),
     /// not message-only (those hear no broadcasts).
     fn hidden_window() -> io::Result<HWND> {
-        let class: Vec<u16> = "ZajilSessionEnd\0".encode_utf16().collect();
-        let title: Vec<u16> = "Zajil\0".encode_utf16().collect();
+        let class: Vec<u16> = "RassalaSessionEnd\0".encode_utf16().collect();
+        let title: Vec<u16> = "Rassala\0".encode_utf16().collect();
         // SAFETY: GetModuleHandleW(null) is this program's own module,
         // valid for as long as it runs. The class and title are
         // NUL-terminated UTF-16 that outlive the calls that read them

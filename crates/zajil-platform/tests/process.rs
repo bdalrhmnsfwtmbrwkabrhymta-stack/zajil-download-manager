@@ -1,4 +1,4 @@
-//! A tool's process tree ends with it, and with Zajil (ADR-0009, section 4).
+//! A tool's process tree ends with it, and with Rassala (ADR-0009, section 4).
 //!
 //! This test program plays every part, chosen by `ZAJIL_PROCESS_ROLE`:
 //! - `beat`: a process that appends to a file every 20 ms, forever (what a
@@ -8,9 +8,9 @@
 //! - `escaper` (macOS and Linux): like `tool`, but its grandchild leaves
 //!   the process group (as `setsid` would), then it exits;
 //! - `zajil`: starts a `tool` as a [`Tree`], writes the tree's [`Record`],
-//!   then waits to be killed (Zajil crashing mid-download);
+//!   then waits to be killed (Rassala crashing mid-download);
 //! - `console` (Windows): writes whether it has a visible console window;
-//! - `no-console` (Windows): started with no console, as Zajil's window is
+//! - `no-console` (Windows): started with no console, as Rassala's window is
 //!   (`windows_subsystem = "windows"`), starts a `console` as a [`Tree`].
 //!
 //! A process has ended once its file stops growing.
@@ -135,7 +135,7 @@ fn stopped(path: &Path) -> bool {
     size(path) == before
 }
 
-/// A console program that Zajil starts gets no window: Zajil has no
+/// A console program that Rassala starts gets no window: Rassala has no
 /// console to share, so Windows would give the tool a console window of
 /// its own (a Terminal window on Windows 11) for the whole download.
 #[cfg(windows)]
@@ -207,7 +207,7 @@ fn waiting_ends_what_the_first_process_left_behind() {
 fn a_tree_left_by_a_crashed_zajil_is_ended() {
     let dir = tempfile::tempdir().unwrap();
     let beat = dir.path().join("beat");
-    // A Zajil that started a tool, then is killed without any cleanup. Its
+    // A Rassala that started a tool, then is killed without any cleanup. Its
     // first process may then be gone and its id reused: only the token in
     // the environment of what is left identifies the tree.
     struct Killed(std::process::Child);
@@ -231,13 +231,13 @@ fn a_tree_left_by_a_crashed_zajil_is_ended() {
     zajil.0.kill().unwrap();
     zajil.0.wait().unwrap();
     if cfg!(windows) {
-        // The job's last handle closed with Zajil: the tree ended with it.
-        assert!(stopped(&beat), "the job did not end the tree with Zajil");
+        // The job's last handle closed with Rassala: the tree ended with it.
+        assert!(stopped(&beat), "the job did not end the tree with Rassala");
     }
-    // The next start of Zajil ends whatever is left (on macOS and Linux:
+    // The next start of Rassala ends whatever is left (on macOS and Linux:
     // the death signal reaches only the first process).
     process::end_leftover(record).unwrap();
-    assert!(stopped(&beat), "the tree outlived Zajil and its next start");
+    assert!(stopped(&beat), "the tree outlived Rassala and its next start");
 }
 
 #[test]

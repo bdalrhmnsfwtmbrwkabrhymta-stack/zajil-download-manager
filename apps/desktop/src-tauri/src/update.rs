@@ -1,5 +1,5 @@
-//! «A new version of Zajil is available» (#124, owner's decision): once at
-//! each start, after the window shows, if the settings allow it, Zajil asks
+//! «A new version of Rassala is available» (#124, owner's decision): once at
+//! each start, after the window shows, if the settings allow it, Rassala asks
 //! GitHub for its newest release (`zajil_core::update`). Not in a
 //! development build, whose version (0.0.0) would always find one. A
 //! failure (no network, GitHub's limit, an odd answer) is one line in the
@@ -8,12 +8,12 @@
 //!
 //! The signed update (ADR-0011, owner's request of 2026-10-31): the newest
 //! release's `latest.json` names, for this system, its file and that
-//! file's signature. Zajil offers «Update now» only when the signature is
+//! file's signature. Rassala offers «Update now» only when the signature is
 //! by one of the project's two keys built into it, and the file is in the
 //! project's own release downloads. Nothing is downloaded before the user
 //! says so; then the file is checked by our own code with that key, and
 //! again by Tauri's updater (which also checks the version it was signed
-//! for), the downloads stop after saving their progress, and Zajil is
+//! for), the downloads stop after saving their progress, and Rassala is
 //! replaced and opened again. A `.deb` has no file in `latest.json`: the
 //! notice and the release page only. «Skip this version» hides that one.
 
@@ -145,11 +145,11 @@ async fn signed_update<R: tauri::Runtime>(handle: &tauri::AppHandle<R>) -> Optio
         }
     };
     let Some((name, key)) = key_for(&update.signature, &KEYS) else {
-        eprintln!("zajil: the update is not signed by a key of Zajil's; not offered");
+        eprintln!("zajil: the update is not signed by a key of Rassala's; not offered");
         return None;
     };
     if !update.download_url.as_str().starts_with(DOWNLOADS) {
-        eprintln!("zajil: the update's file is not in Zajil's own releases; not offered");
+        eprintln!("zajil: the update's file is not in Rassala's own releases; not offered");
         return None;
     }
     // Tauri's own check is then made with that key.
@@ -268,8 +268,8 @@ where
 }
 
 /// The browser extension's version, when it said it is older than this
-/// Zajil needs (`zajil_host::MIN_EXTENSION`, owner's request, 2026-10-31:
-/// it does not update itself, and an old one misses what Zajil asks of it).
+/// Rassala needs (`zajil_host::MIN_EXTENSION`, owner's request, 2026-10-31:
+/// it does not update itself, and an old one misses what Rassala asks of it).
 #[derive(Default)]
 pub struct ExtensionOld(Mutex<Option<String>>);
 
@@ -378,8 +378,8 @@ pub async fn update_skip<R: tauri::Runtime>(handle: tauri::AppHandle<R>) -> Resu
 /// «Update now»: the file downloaded (its progress as `update-progress`),
 /// checked by our own code with the key that signed it, then the
 /// downloads stop after saving their progress, and Tauri's updater checks
-/// it again, installs it, and Zajil opens again. On Windows the installer
-/// ends Zajil itself and opens it again.
+/// it again, installs it, and Rassala opens again. On Windows the installer
+/// ends Rassala itself and opens it again.
 #[tauri::command]
 pub async fn update_install<R: tauri::Runtime>(handle: tauri::AppHandle<R>) -> Result<(), String> {
     let Some(update) = handle.state::<Notice>().1.lock().unwrap().clone() else {
@@ -412,7 +412,7 @@ pub async fn update_install<R: tauri::Runtime>(handle: tauri::AppHandle<R>) -> R
     let ours = key_for(&update.signature, &KEYS)
         .is_some_and(|(_, key)| signed_by(&bytes, &update.signature, key));
     if !ours {
-        eprintln!("zajil: the update's file is not signed by a key of Zajil's; not installed");
+        eprintln!("zajil: the update's file is not signed by a key of Rassala's; not installed");
         return Err("update install failed".into());
     }
     eprintln!("zajil: installing the update to {}", update.version);

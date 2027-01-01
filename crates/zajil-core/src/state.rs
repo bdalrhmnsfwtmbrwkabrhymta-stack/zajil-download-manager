@@ -1,7 +1,7 @@
 //! The per-download state file (ADR-0004).
 //!
 //! Each download has two files next to each other in the download folder:
-//! `<name>.zajil-part` (the data) and `<name>.zajil-state` (this JSON file).
+//! `<name>.rassala-part` (the data) and `<name>.rassala-state` (this JSON file).
 //! The format is specified in `docs/STATE-FILE.md`.
 //!
 //! Safe-write rules implemented here:
@@ -14,7 +14,7 @@
 //!   hold a token that resuming needs, such as `?sig=…` (owner's decision on
 //!   #28). It is never printed.
 //!
-//! The caller must sync the `.zajil-part` data *before* saving a state that
+//! The caller must sync the `.rassala-part` data *before* saving a state that
 //! counts it as done.
 
 use std::fs;
@@ -27,12 +27,12 @@ use sha2::{Digest, Sha256};
 
 /// Value of the `format` field.
 pub const FORMAT: &str = "zajil-state";
-/// The schema this version of Zajil reads and writes.
+/// The schema this version of Rassala reads and writes.
 pub const SCHEMA_VERSION: u32 = 1;
 /// Suffix of the state file.
-pub const STATE_SUFFIX: &str = ".zajil-state";
+pub const STATE_SUFFIX: &str = ".rassala-state";
 /// Suffix of the partial data file.
-pub const PART_SUFFIX: &str = ".zajil-part";
+pub const PART_SUFFIX: &str = ".rassala-part";
 
 const CHECKSUM_PREFIX: &str = "sha256:";
 
@@ -102,14 +102,14 @@ pub struct Segment {
 pub enum StateError {
     #[error("could not read or write the state file: {0}")]
     Io(#[from] io::Error),
-    #[error("this is not a Zajil state file")]
+    #[error("this is not a Rassala state file")]
     NotAStateFile,
     #[error(
         "refusing to use {}: it is a symbolic link, a hard link or not a regular file",
         .0.display()
     )]
     NotRegularFile(PathBuf),
-    #[error("the state file uses schema version {0}, which this version of Zajil cannot read")]
+    #[error("the state file uses schema version {0}, which this version of Rassala cannot read")]
     UnsupportedVersion(u64),
     #[error("the state file is damaged and cannot be used: {0}")]
     Corrupt(String),
@@ -402,12 +402,12 @@ pub mod test_hooks {
     }
 }
 
-/// `<folder>/<name>.zajil-state` for the final file `<folder>/<name>`.
+/// `<folder>/<name>.rassala-state` for the final file `<folder>/<name>`.
 pub fn state_path(final_path: &Path) -> PathBuf {
     with_suffix(final_path, STATE_SUFFIX)
 }
 
-/// `<folder>/<name>.zajil-part` for the final file `<folder>/<name>`.
+/// `<folder>/<name>.rassala-part` for the final file `<folder>/<name>`.
 pub fn part_path(final_path: &Path) -> PathBuf {
     with_suffix(final_path, PART_SUFFIX)
 }
@@ -513,17 +513,17 @@ mod tests {
         let final_path = Path::new("dl").join("a.zip");
         assert_eq!(
             state_path(&final_path),
-            Path::new("dl").join("a.zip.zajil-state")
+            Path::new("dl").join("a.zip.rassala-state")
         );
         assert_eq!(
             part_path(&final_path),
-            Path::new("dl").join("a.zip.zajil-part")
+            Path::new("dl").join("a.zip.rassala-part")
         );
         assert_eq!(
             final_path_for_state(&state_path(&final_path)),
             Some(final_path)
         );
         assert_eq!(final_path_for_state(Path::new("a.zip")), None);
-        assert_eq!(final_path_for_state(Path::new(".zajil-state")), None);
+        assert_eq!(final_path_for_state(Path::new(".rassala-state")), None);
     }
 }

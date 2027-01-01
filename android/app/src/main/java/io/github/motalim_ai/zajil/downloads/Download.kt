@@ -38,7 +38,7 @@ enum class Status {
 
 /**
  * One download, as the app keeps it between runs. The bytes themselves and
- * where they stopped are in the engine's own files ([file].zajil-part and
+ * where they stopped are in the engine's own files ([file].rassala-part and
  * [stateFile], ADR-0004); this only remembers which download they belong to.
  */
 data class Download(

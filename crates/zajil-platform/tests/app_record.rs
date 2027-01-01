@@ -1,5 +1,5 @@
-//! The record beside the browsers' copy of `zajil-host`: which Zajil it
-//! starts when Zajil is not running, started only as it was recorded.
+//! The record beside the browsers' copy of `zajil-host`: which Rassala it
+//! starts when Rassala is not running, started only as it was recorded.
 
 use std::fs;
 use std::io::ErrorKind;
@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use zajil_platform::native_host::{APP_RECORD, FIXED_HOST_DIR, app_to_start, record_app};
 
-/// A stand-in for Zajil's program, with `content`.
+/// A stand-in for Rassala's program, with `content`.
 fn program(dir: &Path, content: &[u8]) -> PathBuf {
     let path = dir.join(if cfg!(windows) {
         "zajil-desktop.exe"

@@ -37,7 +37,7 @@ pub(crate) async fn snapshot<R: tauri::Runtime>(
             measure::drive(&handle);
         }
     }
-    // The first look of a main page made again: what Zajil said in the
+    // The first look of a main page made again: what Rassala said in the
     // tray while there was none, it says from now (`in_tray.rs`).
     if main {
         crate::in_tray::hand_over(&handle).await;
@@ -68,7 +68,7 @@ pub(crate) fn tell_progress<R: tauri::Runtime>(handle: &tauri::AppHandle<R>) {
 }
 
 /// What the list shows: the queues' downloads, then the videos, without
-/// those a window still asks about. The page's, and Zajil's own while the
+/// those a window still asks about. The page's, and Rassala's own while the
 /// main window is freed in the tray (`in_tray.rs`).
 pub(crate) async fn listed<R: tauri::Runtime>(
     app: &App,

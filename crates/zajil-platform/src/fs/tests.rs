@@ -91,7 +91,7 @@ fn replace_file_replaces() {
 #[test]
 fn move_aside_frees_the_name_while_the_file_is_held() {
     let dir = tempdir();
-    let path = dir.join("f.bin.zajil-part");
+    let path = dir.join("f.bin.rassala-part");
     std::fs::write(&path, b"held").unwrap();
     let held = File::open(&path).unwrap();
     let aside = move_aside(&path).unwrap();
@@ -101,7 +101,7 @@ fn move_aside_frees_the_name_while_the_file_is_held() {
             .file_name()
             .unwrap()
             .to_string_lossy()
-            .starts_with(".zajil-removed-")
+            .starts_with(".rassala-removed-")
     );
     // The name is free for a new file at once.
     let new = std::fs::OpenOptions::new()

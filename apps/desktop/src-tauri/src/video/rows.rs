@@ -18,7 +18,7 @@ fn rows_file(app: &crate::App) -> PathBuf {
     app.data_dir.join(ROWS_FILE)
 }
 
-/// At start: the list's video downloads. One that was running when Zajil
+/// At start: the list's video downloads. One that was running when Rassala
 /// stopped is paused (its run was swept).
 pub fn load_rows(app: &crate::App, state: &VideoState) {
     let rows = read_rows(&rows_file(app));
@@ -38,7 +38,7 @@ fn read_rows(path: &std::path::Path) -> Vec<Row> {
     // Never an id of the queues' (a file changed by hand).
     rows.retain(|r| is_video(r.id));
     for row in &mut rows {
-        // What came stays shown: Zajil's own way continues from it.
+        // What came stays shown: Rassala's own way continues from it.
         if matches!(row.status, StatusView::Active | StatusView::Waiting) {
             row.status = StatusView::Paused;
         }
@@ -159,7 +159,7 @@ pub fn details(
     id: u64,
 ) -> Option<DetailsView> {
     let row = with_row(state, id, |row| row.clone())?;
-    // Zajil's own way (YouTube) continues from its parts, yt-dlp from the
+    // Rassala's own way (YouTube) continues from its parts, yt-dlp from the
     // folder kept for the video: there once it began, its file once it
     // finished.
     let folder = std::path::Path::new(&row.folder);
@@ -204,7 +204,7 @@ pub fn remove<R: tauri::Runtime>(handle: &tauri::AppHandle<R>, ids: &[u64]) {
 }
 
 /// «Delete» with the unfinished files: an unfinished video goes as a
-/// cancelled one does, with its parts (Zajil's own way leaves them in its
+/// cancelled one does, with its parts (Rassala's own way leaves them in its
 /// folder; yt-dlp's run is swept); a finished one leaves the list and
 /// keeps its file.
 pub fn remove_with_files<R: tauri::Runtime>(handle: &tauri::AppHandle<R>, ids: &[u64]) {
@@ -260,7 +260,7 @@ mod tests {
     use crate::video::download::{NewVideo, new_row};
     use crate::video::tests::row;
 
-    /// After a restart, a video that ran is paused with what came (Zajil's
+    /// After a restart, a video that ran is paused with what came (Rassala's
     /// own way continues from it); a file changed by hand never takes a
     /// queue's id.
     #[test]
@@ -306,7 +306,7 @@ mod tests {
     }
 
     /// A private window's video is in the list, but never in
-    /// `videos.json` (zajil-host: Zajil keeps nothing of it).
+    /// `videos.json` (zajil-host: Rassala keeps nothing of it).
     #[test]
     fn a_private_window_s_video_is_never_written_down() {
         let mut secret = row(FIRST_ID + 2, StatusView::Active);

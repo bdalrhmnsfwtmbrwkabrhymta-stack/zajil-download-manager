@@ -1,4 +1,4 @@
-//! Zajil platform layer.
+//! Rassala platform layer.
 //!
 //! Everything that differs between Windows, macOS and Linux lives behind a
 //! trait in this crate, with one implementation per OS chosen at build time

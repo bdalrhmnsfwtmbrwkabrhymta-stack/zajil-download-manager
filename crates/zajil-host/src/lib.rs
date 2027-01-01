@@ -1,5 +1,5 @@
-//! The Native Messaging protocol between Zajil's browser extension and
-//! Zajil (ADR-0005), shared by `zajil-host` and the desktop app.
+//! The Native Messaging protocol between Rassala's browser extension and
+//! Rassala (ADR-0005), shared by `zajil-host` and the desktop app.
 //!
 //! The browser starts `zajil-host` and talks to it through stdin and
 //! stdout: each message is JSON, preceded by its length in 4 bytes in the
@@ -34,10 +34,10 @@ use serde::{Deserialize, Serialize};
 /// The protocol's version: an extension and an app of different versions
 /// say so clearly instead of misreading each other.
 pub const PROTOCOL_VERSION: u32 = 1;
-/// The oldest extension this Zajil works fully with: raised only when an
+/// The oldest extension this Rassala works fully with: raised only when an
 /// extension change must come with the app (owner's decision, 2026-10-31:
 /// not at every release, which numbers both alike). An older extension
-/// that knows it says so ([`Request::ExtensionOld`]), and Zajil shows it.
+/// that knows it says so ([`Request::ExtensionOld`]), and Rassala shows it.
 pub const MIN_EXTENSION: &str = "1.2.0";
 /// How long one side waits for the other on the private channel.
 pub const CHANNEL_TIMEOUT: Duration = Duration::from_secs(10);
@@ -70,7 +70,7 @@ pub const LINK_ANSWER: Duration = Duration::from_secs(10);
 pub enum Request {
     /// Is the host there, and of which version?
     Ping { protocol_version: u32 },
-    /// Show the app's window: sent by Zajil started a second time on the
+    /// Show the app's window: sent by Rassala started a second time on the
     /// same data folder, on macOS (#60: instead of a socket at a fixed
     /// path in `/tmp`), never by the extension (`zajil-host` refuses it).
     ShowWindow { protocol_version: u32 },
@@ -88,7 +88,7 @@ pub enum Request {
         #[serde(default)]
         cookies: Option<String>,
         /// The extension's own random id (one per browser profile), so
-        /// Zajil can ask that browser for the cookies again after a
+        /// Rassala can ask that browser for the cookies again after a
         /// restart (M5).
         #[serde(default)]
         instance: Option<String>,
@@ -100,13 +100,13 @@ pub enum Request {
         /// #80).
         #[serde(default)]
         ticket: Option<String>,
-        /// From a private window: Zajil keeps nothing of it once it is
+        /// From a private window: Rassala keeps nothing of it once it is
         /// done (security review #84).
         #[serde(default)]
         private: bool,
     },
     /// Download the video on this page (M6, ADR-0009): the user chose
-    /// "Download video with Zajil" on a video, or on the page. Zajil asks
+    /// "Download video with Rassala" on a video, or on the page. Rassala asks
     /// yt-dlp for its formats, and the user chooses.
     Video {
         protocol_version: u32,
@@ -120,7 +120,7 @@ pub enum Request {
         /// allowed cookies; never from a private window.
         #[serde(default)]
         cookies: Option<String>,
-        /// From a private window: Zajil keeps nothing of it once it is
+        /// From a private window: Rassala keeps nothing of it once it is
         /// done, as for [`Request::Download`].
         #[serde(default)]
         private: bool,
@@ -145,9 +145,9 @@ pub enum Request {
         size: Option<u64>,
     },
     /// The extension's video button showed over a video (owner,
-    /// 2026-10-28, as IDM): Zajil reads its page now, in the background,
+    /// 2026-10-28, as IDM): Rassala reads its page now, in the background,
     /// so its qualities are there when the button is pressed. Never from a
-    /// private window, and it never starts Zajil.
+    /// private window, and it never starts Rassala.
     PeekVideo {
         protocol_version: u32,
         /// As in [`Request::Video`].
@@ -158,20 +158,20 @@ pub enum Request {
         cookies: Option<String>,
     },
     /// The extension is older than [`MIN_EXTENSION`], which the host's
-    /// answer to a ping said: Zajil asks the user to update it. Sent only
+    /// answer to a ping said: Rassala asks the user to update it. Sent only
     /// to a host that said it (an older one refuses an unknown message),
-    /// and it never starts Zajil.
+    /// and it never starts Rassala.
     ExtensionOld {
         protocol_version: u32,
         /// The extension's own version (`1.2.1`).
         version: String,
     },
-    /// The last private window closed (review of #91): Zajil takes every
+    /// The last private window closed (review of #91): Rassala takes every
     /// private window's download out of its queues and deletes their part
     /// and state files.
     PrivateClosed { protocol_version: u32 },
     /// Keep this connection open (`runtime.connectNative`): the link on
-    /// which Zajil asks this browser for cookies again (M5). Only the
+    /// which Rassala asks this browser for cookies again (M5). Only the
     /// host's own connection to the app carries it.
     Link {
         protocol_version: u32,
@@ -234,7 +234,7 @@ impl ToExtension {
     /// Reads and checks a question from the app.
     pub fn parse(message: &[u8]) -> Result<Self, String> {
         let question: ToExtension =
-            serde_json::from_slice(message).map_err(|e| format!("not a Zajil question: {e}"))?;
+            serde_json::from_slice(message).map_err(|e| format!("not a Rassala question: {e}"))?;
         match &question {
             ToExtension::CookiesWanted {
                 protocol_version,
@@ -279,7 +279,7 @@ impl FromLink {
     /// Reads and checks the host's answer.
     pub fn parse(message: &[u8]) -> Result<Self, String> {
         let answer: FromLink =
-            serde_json::from_slice(message).map_err(|e| format!("not a Zajil answer: {e}"))?;
+            serde_json::from_slice(message).map_err(|e| format!("not a Rassala answer: {e}"))?;
         let version = match &answer {
             FromLink::Cookies {
                 protocol_version,
@@ -309,35 +309,35 @@ pub struct Response {
     /// Why it was refused or failed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
-    /// Zajil's language, `ar` or `en`, in the answer to a ping only: the
+    /// Rassala's language, `ar` or `en`, in the answer to a ping only: the
     /// extension's video button speaks it (owner's decision, 2026-10-27).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
-    /// In the answer to a ping: Zajil's version, and the oldest extension
+    /// In the answer to a ping: Rassala's version, and the oldest extension
     /// it works fully with ([`MIN_EXTENSION`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zajil_version: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min_extension: Option<String>,
-    /// When the host itself could not hand the message to Zajil: why, as a
-    /// [`HostProblem`] code the extension says in Zajil's language (owner's
+    /// When the host itself could not hand the message to Rassala: why, as a
+    /// [`HostProblem`] code the extension says in Rassala's language (owner's
     /// decision on #264). `error` then says it in English, with no path or
     /// detail of the system (those go to the host's log).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub code: Option<String>,
 }
 
-/// Why the host could not hand a message to Zajil.
+/// Why the host could not hand a message to Rassala.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HostProblem {
-    /// Zajil is not running, and the host was told not to start it.
+    /// Rassala is not running, and the host was told not to start it.
     NotRunning,
-    /// Zajil's program is not next to the host.
+    /// Rassala's program is not next to the host.
     NotFound,
-    /// The host could not reach Zajil, or start it: the message never
+    /// The host could not reach Rassala, or start it: the message never
     /// reached it.
     Unreachable,
-    /// The message was sent, and no valid answer came: Zajil may have it.
+    /// The message was sent, and no valid answer came: Rassala may have it.
     NoAnswer,
 }
 
@@ -352,14 +352,14 @@ impl HostProblem {
         }
     }
 
-    /// What `error` says. "Zajil did not answer" is what an extension of
-    /// before the codes reads as "Zajil may have it" (`NO_ANSWER` there).
+    /// What `error` says. "Rassala did not answer" is what an extension of
+    /// before the codes reads as "Rassala may have it" (`NO_ANSWER` there).
     pub fn text(self) -> &'static str {
         match self {
-            HostProblem::NotRunning => "Zajil is not running",
-            HostProblem::NotFound => "Zajil's program was not found",
-            HostProblem::Unreachable => "cannot reach Zajil",
-            HostProblem::NoAnswer => "Zajil did not answer",
+            HostProblem::NotRunning => "Rassala is not running",
+            HostProblem::NotFound => "Rassala's program was not found",
+            HostProblem::Unreachable => "cannot reach Rassala",
+            HostProblem::NoAnswer => "Rassala did not answer",
         }
     }
 }
@@ -389,7 +389,7 @@ impl Response {
         }
     }
 
-    /// The host's own failure to hand the message to Zajil.
+    /// The host's own failure to hand the message to Rassala.
     pub fn host_problem(problem: HostProblem) -> Self {
         Response {
             code: Some(problem.code().to_owned()),
@@ -397,7 +397,7 @@ impl Response {
         }
     }
 
-    /// The answer to a ping, with Zajil's language when its settings could
+    /// The answer to a ping, with Rassala's language when its settings could
     /// be read.
     pub fn pong(language: Option<&str>) -> Self {
         Response {
@@ -464,7 +464,7 @@ pub fn write_json(output: &mut impl Write, value: &impl Serialize) -> io::Result
 /// every value (see the module's notes).
 pub fn parse(message: &[u8]) -> Result<Request, String> {
     let request: Request =
-        serde_json::from_slice(message).map_err(|e| format!("not a Zajil request: {e}"))?;
+        serde_json::from_slice(message).map_err(|e| format!("not a Rassala request: {e}"))?;
     check(&request)?;
     Ok(request)
 }
@@ -472,7 +472,7 @@ pub fn parse(message: &[u8]) -> Result<Request, String> {
 fn check_version(version: u32) -> Result<(), String> {
     if version != PROTOCOL_VERSION {
         return Err(format!(
-            "protocol version {version} is not supported (this Zajil speaks {PROTOCOL_VERSION})"
+            "protocol version {version} is not supported (this Rassala speaks {PROTOCOL_VERSION})"
         ));
     }
     Ok(())
@@ -537,7 +537,7 @@ fn check_video(page: &str, media: Option<&str>, cookies: Option<&str>) -> Result
     Ok(())
 }
 
-/// Whether the host starts Zajil for `request` when it is not running: not
+/// Whether the host starts Rassala for `request` when it is not running: not
 /// for a video read ahead, which only the pointer passing over a video
 /// asked for.
 pub fn starts_zajil(request: &Request) -> bool {
@@ -708,7 +708,7 @@ pub fn serve(
         };
         if busy.fetch_add(1, Ordering::SeqCst) >= MAX_CONNECTIONS {
             busy.fetch_sub(1, Ordering::SeqCst);
-            let _ = write_json(&mut stream, &Response::refused("Zajil is busy; try again"));
+            let _ = write_json(&mut stream, &Response::refused("Rassala is busy; try again"));
             continue;
         }
         let (handle, busy, links) = (handle.clone(), busy.clone(), links.clone());
@@ -753,7 +753,7 @@ type Registry = HashMap<String, (u64, mpsc::Sender<Question>)>;
 type OnLink = Arc<Mutex<Option<Box<dyn Fn(&str) + Send>>>>;
 
 /// The app's links to the browsers' extensions (M5), one per extension
-/// instance (a browser profile): Zajil asks the browser a download came
+/// instance (a browser profile): Rassala asks the browser a download came
 /// from for its cookies again after a restart. Each link answers one
 /// question at a time (Windows' pipes take one call at a time).
 #[derive(Clone, Default)]
@@ -887,7 +887,7 @@ impl Links {
 mod tests {
     use super::*;
 
-    /// The host's own failures: a code the extension says in Zajil's
+    /// The host's own failures: a code the extension says in Rassala's
     /// language, and an English text with no path or detail (#264), the
     /// one for "no answer" as extensions of before the codes read it.
     #[test]
@@ -913,7 +913,7 @@ mod tests {
         assert!(
             HostProblem::NoAnswer
                 .text()
-                .starts_with("Zajil did not answer")
+                .starts_with("Rassala did not answer")
         );
         // Other answers carry no code.
         assert!(
@@ -998,7 +998,7 @@ mod tests {
         let long_name = "a".repeat(MAX_NAME + 1);
         let long_cookies = "a".repeat(MAX_COOKIES + 1);
         for (message, why) in [
-            ("not json", "not a Zajil request"),
+            ("not json", "not a Rassala request"),
             (r#"{"type":"ping"}"#, "missing field"),
             (
                 r#"{"type":"ping","protocol_version":1,"extra":true}"#,
@@ -1060,7 +1060,7 @@ mod tests {
     }
 
     /// A video read ahead is checked as a video, has no private window's
-    /// flag (none is ever sent), and never starts Zajil.
+    /// flag (none is ever sent), and never starts Rassala.
     #[test]
     fn an_old_extension_says_its_version_and_never_starts_zajil() {
         // The ping's answer says what the extension compares.

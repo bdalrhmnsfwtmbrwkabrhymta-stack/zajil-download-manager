@@ -36,7 +36,7 @@ use crate::state::{checksum_of, now_rfc3339};
 
 /// Value of the `format` field.
 pub const EXPORT_FORMAT: &str = "zajil-queues-export";
-/// The schema this version of Zajil reads and writes.
+/// The schema this version of Rassala reads and writes.
 pub const EXPORT_SCHEMA_VERSION: u32 = 1;
 /// Larger files are refused before they are parsed.
 pub const MAX_EXPORT_BYTES: u64 = 16 * 1024 * 1024;
@@ -126,12 +126,12 @@ pub struct ImportSummary {
 pub enum TransferError {
     #[error("could not read or write the export file: {0}")]
     Io(#[from] io::Error),
-    #[error("{} already exists; Zajil never writes over a file: choose another name", .0.display())]
+    #[error("{} already exists; Rassala never writes over a file: choose another name", .0.display())]
     Exists(PathBuf),
-    #[error("{} is not a Zajil queues export", .0.display())]
+    #[error("{} is not a Rassala queues export", .0.display())]
     NotAnExport(PathBuf),
     #[error(
-        "{} uses export version {version}, which this version of Zajil cannot read",
+        "{} uses export version {version}, which this version of Rassala cannot read",
         path.display()
     )]
     UnsupportedVersion { path: PathBuf, version: u64 },
@@ -458,7 +458,7 @@ fn check(export: &ExportFile) -> Result<(), String> {
             let url = crate::engine::parse_url(&i.url).map_err(|e| format!("{at}: {e}"))?;
             if !url.username().is_empty() || url.password().is_some() {
                 return Err(format!(
-                    "{at} has a user name or password in its URL, which Zajil never saves"
+                    "{at} has a user name or password in its URL, which Rassala never saves"
                 ));
             }
             if i.limit == Some(0) {
@@ -467,7 +467,7 @@ fn check(export: &ExportFile) -> Result<(), String> {
             if let Some(n) = i.connections {
                 super::store::check_connections(n).map_err(|why| format!("{at} {why}"))?;
             }
-            // The same rule as `QueuesFile::add`, so Zajil always imports
+            // The same rule as `QueuesFile::add`, so Rassala always imports
             // its own exports (review of #41, round 4: an emoji with
             // U+FE0F, or a Persian ZWNJ, in a URL was refused).
             if i.url.chars().any(is_unsafe_in_url) {
@@ -478,7 +478,7 @@ fn check(export: &ExportFile) -> Result<(), String> {
             if i.added_at.len() > 64 || i.added_at.parse::<jiff::Timestamp>().is_err() {
                 return Err(format!("{at} has an added_at that is not an RFC 3339 time"));
             }
-            // The rules of the setters, so Zajil imports what it exports.
+            // The rules of the setters, so Rassala imports what it exports.
             check_user_details(
                 i.name.as_deref(),
                 i.category.as_deref(),

@@ -2,7 +2,7 @@
 //!
 //! Every run of yt-dlp:
 //! - starts the checked tool directly, never through a shell, as a process
-//!   tree that ends with it and with Zajil ([`zajil_platform::process`]);
+//!   tree that ends with it and with Rassala ([`zajil_platform::process`]);
 //! - gets only arguments built here from a fixed set ([`Arg`]): the page's
 //!   URL is checked and comes last, alone, after `--`; nothing from the page
 //!   ever takes the place of an option, a path or an output template;
@@ -17,7 +17,7 @@
 //!   swept by [`Runs::clean_leftovers`], which the program calls at its
 //!   start;
 //! - writes the video into a folder of its own next to where it goes,
-//!   under a fixed name; Zajil names the final file itself.
+//!   under a fixed name; Rassala names the final file itself.
 //!
 //! Content protected by DRM is never downloaded (AGENTS.md, section 6).
 
@@ -93,12 +93,12 @@ pub enum VideoError {
     #[error("{0}")]
     Refused(String),
     /// Protected by DRM: never downloaded.
-    #[error("this video is protected (DRM), and Zajil does not download protected content")]
+    #[error("this video is protected (DRM), and Rassala does not download protected content")]
     Drm,
     /// What yt-dlp said, without the secrets a URL may carry.
     #[error("yt-dlp: {0}")]
     Tool(String),
-    #[error("yt-dlp's output was not what Zajil expects: {0}")]
+    #[error("yt-dlp's output was not what Rassala expects: {0}")]
     Output(String),
     #[error("stopped")]
     Stopped,
@@ -145,7 +145,7 @@ pub struct Format {
     #[serde(default)]
     pub protocol: Option<String>,
     /// Its URL (for an HLS format, its playlist), kept in memory only for
-    /// Zajil's own DRM check: it may carry a token, so it is never shown.
+    /// Rassala's own DRM check: it may carry a token, so it is never shown.
     #[serde(default)]
     url: Option<Hidden>,
     /// The program its link was made for, of its `http_headers`: the only
@@ -275,7 +275,7 @@ impl Video {
             f.acodec.as_deref().is_some_and(|c| c.starts_with("mp4a")) || f.ext == "m4a"
         };
         // The best of `kind`: a direct file before an HLS playlist, then
-        // among those `preferred` if any. Zajil's own engine downloads a
+        // among those `preferred` if any. Rassala's own engine downloads a
         // direct file with several connections and resumes it; an HLS
         // playlist goes piece by piece through yt-dlp and starts over
         // (owner's report, 2026-10-29: a playlist's YouTube videos went
@@ -394,7 +394,7 @@ pub enum Probed {
     Playlist { title: String, entries: Vec<Entry> },
 }
 
-/// Only the fields Zajil uses are read from the probe's JSON: the rest
+/// Only the fields Rassala uses are read from the probe's JSON: the rest
 /// (each format's `http_headers` and `cookies` among them) is never kept,
 /// stored or printed (AGENTS.md, section 10.3).
 #[derive(Deserialize)]
@@ -422,7 +422,7 @@ pub enum VideoEvent {
         speed: Option<u64>,
     },
     /// A part saved before could not be continued: it starts over, for
-    /// this reason (Zajil's own way, on YouTube).
+    /// this reason (Rassala's own way, on YouTube).
     StartedOver(String),
     /// What the log may say of how it goes (never a link).
     Note(String),
@@ -539,7 +539,7 @@ mod tests {
             Some(Choice::AudioOnly)
         );
         // A direct picture and sound before HLS with both, at the same
-        // height (YouTube's itag 96 beside 137 and 140): Zajil's engine.
+        // height (YouTube's itag 96 beside 137 and 140): Rassala's engine.
         let mut hls = f("96", Some(1080), "avc1.640028", "mp4a.40.2");
         hls.protocol = Some("m3u8_native".into());
         assert_eq!(

@@ -1,5 +1,5 @@
 //! What tools/yt-dlp/pins.txt says of a zip (ADR-0009): unpacks `<zip>` as
-//! Zajil does, into a new temporary folder, and prints the zip's SHA-256,
+//! Rassala does, into a new temporary folder, and prints the zip's SHA-256,
 //! then its program and the tree SHA-256 of what it holds.
 //!
 //!   cargo run -p zajil-core --example tool-tree -- <zip> <program>

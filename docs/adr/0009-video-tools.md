@@ -14,8 +14,8 @@
 > - **yt-dlp** is the official standalone build, taken from its GitHub release.
 > - **FFmpeg is our own build on all three systems.** It comes from the official source and stays as small as possible: remux only, plus the native AAC encoder for audio-only m4a. It has no `--enable-gpl`, no `--enable-nonfree` and no external library, so it is LGPL. It is published on our GitHub Release together with its exact source, the configure command and any diff.
 > - **YouTube is the last PR of M6.** It uses QuickJS-NG (MIT, about 2 MB) as the JavaScript runtime. If the user already has Deno 2.3.0+ or Node 22+, that runtime is used instead. QuickJS-NG runs only inside `zajil-jsbox`: an empty folder, no environment, time and memory limits, and a light sandbox (Landlock on Linux, `sandbox-exec` on macOS, low integrity and a one-process job on Windows) that blocks starting any other program, writes outside its folder and the network where the system allows it, but not reads.
-> - **Pinned and checked.** Every tool is pinned by version and SHA-256 in Zajil's code, and checked after download and before every run. There are no silent updates.
-> - **Updates.** Before 1.0, Zajil ships a 0.x.y release whenever yt-dlp updates. The signed update channel of M8 must cover these tools.
+> - **Pinned and checked.** Every tool is pinned by version and SHA-256 in Rassala's code, and checked after download and before every run. There are no silent updates.
+> - **Updates.** Before 1.0, Rassala ships a 0.x.y release whenever yt-dlp updates. The signed update channel of M8 must cover these tools.
 > - **Running safely.**
 >   - Tools run with no shell.
 >   - Values from a page never take an option slot.

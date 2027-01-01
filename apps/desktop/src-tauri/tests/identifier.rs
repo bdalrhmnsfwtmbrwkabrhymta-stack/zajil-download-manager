@@ -1,5 +1,5 @@
 //! M4 (ADR-0001): the Tauri `identifier` is `io.github.motalim-ai.zajil`,
-//! the same constant the rest of Zajil uses for macOS and Tauri.
+//! the same constant the rest of Rassala uses for macOS and Tauri.
 
 #[test]
 fn the_tauri_identifier_is_the_apple_bundle_id_of_adr_0001() {

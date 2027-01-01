@@ -29,13 +29,13 @@ pub(super) async fn check_space(dir: &Path, needed: u64, reusable: u64) -> Resul
 }
 
 /// The download's final path from its state file's path, once the path is
-/// one Zajil would make: the state file and everything next to it are
+/// one Rassala would make: the state file and everything next to it are
 /// untrusted (they may come from another machine).
 pub(super) fn checked_final_path(state_file: &Path) -> Result<PathBuf, Error> {
     // The state file and everything next to it are untrusted: they may
     // come from another machine. Work with an absolute path inside the
     // real folder, with a name that sanitizing leaves unchanged, and
-    // never follow a link (`.zajil-state`, `.zajil-part` and the
+    // never follow a link (`.rassala-state`, `.rassala-part` and the
     // temporary file are all opened without following links).
     let state_file = std::path::absolute(state_file)?;
     let final_path =
@@ -56,10 +56,10 @@ pub(super) fn checked_final_path(state_file: &Path) -> Result<PathBuf, Error> {
             // trailing spaces, as the device name.
             let device = name.split('.').next().unwrap_or(name).trim_end();
             format!(
-                "`{device}` is a device name Windows reserves, so Zajil never uses it for a file"
+                "`{device}` is a device name Windows reserves, so Rassala never uses it for a file"
             )
         } else {
-            format!("it is not a name Zajil would create (Zajil would write {sanitized:?})")
+            format!("it is not a name Rassala would create (Rassala would write {sanitized:?})")
         };
         return Err(Error::UnsafeName {
             name: name.to_owned(),
@@ -179,7 +179,7 @@ mod tests {
         std::fs::write(&wanted, b"old").unwrap();
         std::fs::write(dir.path().join("a (1).zip"), b"old").unwrap();
         // `a (2).zip` is another download in progress.
-        std::fs::write(dir.path().join("a (2).zip.zajil-part"), b"").unwrap();
+        std::fs::write(dir.path().join("a (2).zip.rassala-part"), b"").unwrap();
         let part = part_path(&wanted);
         std::fs::write(&part, b"new").unwrap();
         let placed = place_final(&part, &wanted).unwrap();

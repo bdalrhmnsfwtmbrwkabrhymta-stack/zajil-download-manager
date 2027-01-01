@@ -1,18 +1,18 @@
-//! Whether a newer Zajil is out (#124, owner's decision): one question to
+//! Whether a newer Rassala is out (#124, owner's decision): one question to
 //! GitHub's list of releases, never a download or an install. The answer
-//! says the newer version and its release page, built here on Zajil's own
+//! says the newer version and its release page, built here on Rassala's own
 //! releases address (never a link taken from the answer).
 //!
 //! The list, not `/releases/latest`: that one leaves out pre-releases, and
 //! every 0.x release is one. Drafts and tags that are not `vX.Y.Z` are
 //! passed over. One request with the engine itself (its TLS, its
-//! `Zajil/…` User-Agent), and at most [`MAX_ANSWER`] bytes of answer.
+//! `Rassala/…` User-Agent), and at most [`MAX_ANSWER`] bytes of answer.
 
 use serde::Deserialize;
 
 use crate::{Engine, Error, Stop};
 
-/// GitHub's list of Zajil's releases.
+/// GitHub's list of Rassala's releases.
 pub const RELEASES: &str =
     "https://api.github.com/repos/motalim-ai/zajil-download-manager/releases?per_page=30";
 
@@ -22,7 +22,7 @@ pub const RELEASE_PAGES: &str = "https://github.com/motalim-ai/zajil-download-ma
 /// The most of GitHub's answer that is read.
 pub const MAX_ANSWER: usize = 1024 * 1024;
 
-/// A release newer than the running Zajil.
+/// A release newer than the running Rassala.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewRelease {
     /// `X.Y.Z`, without the `v`.

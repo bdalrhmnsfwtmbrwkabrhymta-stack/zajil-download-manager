@@ -86,15 +86,15 @@ pub fn replace_file(from: &Path, to: &Path) -> io::Result<()> {
 /// exFAT on macOS (tested), and FAT or exFAT with older kernels. Only then,
 /// the name is checked and a plain `rename` follows ([`check_then_rename`]).
 /// A file that another program creates at `to` in the instant between the
-/// check and the rename would be replaced. Zajil's own downloads cannot race
-/// each other there: a download only renames to a name whose `.zajil-part`
+/// check and the rename would be replaced. Rassala's own downloads cannot race
+/// each other there: a download only renames to a name whose `.rassala-part`
 /// it holds, or to a free name nobody else reserved.
 pub fn rename_noreplace(from: &Path, to: &Path) -> io::Result<()> {
     with_retry(|| imp::rename_noreplace(from, to))
 }
 
 /// Moves `path` aside to a new name in the same folder
-/// (`.zajil-removed-<process>-<n>`, a dot-name: hidden on macOS and Linux,
+/// (`.rassala-removed-<process>-<n>`, a dot-name: hidden on macOS and Linux,
 /// not on Windows), for the caller to remove: its own name
 /// is free at once, even while another program holds the file open.
 ///
@@ -121,7 +121,7 @@ pub fn move_aside(path: &Path) -> io::Result<PathBuf> {
     };
     loop {
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let aside = dir.join(format!(".zajil-removed-{}-{n}", std::process::id()));
+        let aside = dir.join(format!(".rassala-removed-{}-{n}", std::process::id()));
         match imp::rename_noreplace(path, &aside) {
             // Left by an earlier process that had the same number.
             Err(err)
@@ -176,7 +176,7 @@ pub fn only_user_or_root_can_change(path: &Path) -> io::Result<bool> {
 }
 
 /// Whether no other user can put something else in place of what `dir`
-/// holds (a folder above a program Zajil runs): [`only_user_or_root_can_change`],
+/// holds (a folder above a program Rassala runs): [`only_user_or_root_can_change`],
 /// or on macOS and Linux a sticky folder of the user or root (like `/tmp`:
 /// others may add, but never rename or remove what is not theirs). On
 /// Windows a volume's root counts too: its usual access list lets users
@@ -193,7 +193,7 @@ pub fn no_other_user_can_replace_in(dir: &Path) -> io::Result<bool> {
 /// umask, and on macOS without an inherited access list); on Windows an
 /// access list for the user alone, which what is created inside inherits.
 /// An existing `dir` must already be one ([`is_private_dir`], never through
-/// a link). For the video tools, which Zajil runs (ADR-0009), and the
+/// a link). For the video tools, which Rassala runs (ADR-0009), and the
 /// folders of each run.
 pub fn private_dir(dir: &Path) -> io::Result<()> {
     imp::create_private_dir(dir)?;
@@ -236,7 +236,7 @@ pub fn open_program(path: &Path) -> io::Result<File> {
 }
 
 /// Lets the owner run `file` (mode `0700` on macOS and Linux; nothing to do
-/// on Windows, where a `.exe` runs by its name). For a tool Zajil checked
+/// on Windows, where a `.exe` runs by its name). For a tool Rassala checked
 /// before saving it (ADR-0009).
 pub fn make_executable(file: &File) -> io::Result<()> {
     imp::make_executable(file)

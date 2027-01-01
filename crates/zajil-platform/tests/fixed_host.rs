@@ -1,6 +1,6 @@
-//! The fixed copy of `zajil-host` (#129): when Zajil runs from an AppImage,
+//! The fixed copy of `zajil-host` (#129): when Rassala runs from an AppImage,
 //! whose folder goes away when it closes, browsers are given a copy in
-//! Zajil's data folder, kept the same as the AppImage's, and never written
+//! Rassala's data folder, kept the same as the AppImage's, and never written
 //! through a link.
 
 #![cfg(unix)]

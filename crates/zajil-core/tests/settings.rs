@@ -149,7 +149,7 @@ fn a_damaged_file_is_refused_and_never_written_over() {
     let mut value: serde_json::Value = serde_json::from_str(&good).unwrap();
     value["format"] = "zajil-queues".into();
     fs::write(store.path(), value.to_string()).unwrap();
-    assert_refused_and_kept(&store, "not a Zajil settings file");
+    assert_refused_and_kept(&store, "not a Rassala settings file");
 
     fs::write(store.path(), vec![b' '; 64 * 1024 + 1]).unwrap();
     assert_refused_and_kept(&store, "too large");

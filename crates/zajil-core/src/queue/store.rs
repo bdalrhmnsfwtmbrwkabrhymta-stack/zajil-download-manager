@@ -11,7 +11,7 @@
 //!   `queues.lock` while it reads, changes and writes, so two `zajil`
 //!   processes never write at the same time and no change is lost.
 //!
-//! A download's progress is not here: it stays in its own `.zajil-state`
+//! A download's progress is not here: it stays in its own `.rassala-state`
 //! file (ADR-0004), which an item only points to.
 
 use std::fs::{File, OpenOptions, TryLockError};
@@ -25,7 +25,7 @@ use crate::state::{checksum_of, now_rfc3339, write_safely};
 
 /// Value of the `format` field.
 pub const FORMAT: &str = "zajil-queues";
-/// The schema this version of Zajil reads and writes.
+/// The schema this version of Rassala reads and writes.
 pub const SCHEMA_VERSION: u32 = 1;
 /// The queue an item goes to when none is named.
 pub const DEFAULT_QUEUE: &str = "main";
@@ -110,7 +110,7 @@ pub struct Item {
     /// The folder to save into (absolute).
     pub dir: PathBuf,
     pub status: Status,
-    /// The download's `.zajil-state` once it has one: its progress.
+    /// The download's `.rassala-state` once it has one: its progress.
     pub state_file: Option<PathBuf>,
     /// The finished file.
     pub file: Option<PathBuf>,
@@ -143,7 +143,7 @@ pub struct Item {
     pub private: bool,
     /// RFC 3339 time in UTC.
     pub added_at: String,
-    /// It came from the browser extension (M5): what Zajil needs to ask
+    /// It came from the browser extension (M5): what Rassala needs to ask
     /// that browser for its cookies again after a restart. Never the
     /// cookies themselves, which stay in memory (owner's decision on #7).
     /// Forgotten once the download is done.
@@ -265,15 +265,15 @@ pub enum Status {
 pub enum StoreError {
     #[error("could not read or write the queues file: {0}")]
     Io(#[from] io::Error),
-    #[error("{} is not a Zajil queues file", .0.display())]
+    #[error("{} is not a Rassala queues file", .0.display())]
     NotAQueuesFile(PathBuf),
     #[error(
-        "{} uses schema version {version}, which this version of Zajil cannot read",
+        "{} uses schema version {version}, which this version of Rassala cannot read",
         path.display()
     )]
     UnsupportedVersion { path: PathBuf, version: u64 },
     #[error(
-        "the queues file {} is damaged ({reason}); Zajil leaves it as it is, so nothing in it is \
+        "the queues file {} is damaged ({reason}); Rassala leaves it as it is, so nothing in it is \
          lost: move it away to start with empty queues",
         path.display()
     )]
@@ -294,7 +294,7 @@ pub enum StoreError {
     #[error("the number of downloads at once must be from 1 to {MAX_ACTIVE}, not {0}")]
     InvalidMaxActive(u32),
     #[error(
-        "this URL has a user name or password; Zajil never saves them, so it cannot be queued \
+        "this URL has a user name or password; Rassala never saves them, so it cannot be queued \
          (download it with `zajil get` instead)"
     )]
     Credentials,
@@ -304,7 +304,7 @@ pub enum StoreError {
     RunnerBusy,
     #[error(
         "this change would make the queues file {bytes} bytes long, more than the \
-         {MAX_FILE_BYTES} bytes Zajil reads back; nothing was changed"
+         {MAX_FILE_BYTES} bytes Rassala reads back; nothing was changed"
     )]
     TooLarge { bytes: usize },
     #[error("refusing this change: {0}; nothing was changed")]

@@ -86,7 +86,7 @@ pub fn checked(
         return Err(refuse("the lists file is too long"));
     }
     if !signed(json, signature) {
-        return Err(refuse("the lists file is not signed by a key of Zajil's"));
+        return Err(refuse("the lists file is not signed by a key of Rassala's"));
     }
     let raw: Raw =
         serde_json::from_slice(json).map_err(|e| refuse(&format!("not a lists file: {e}")))?;
@@ -94,20 +94,20 @@ pub fn checked(
         return Err(refuse("not an Android lists file"));
     }
     if raw.sequence <= newer_than {
-        return Err(refuse("not newer than the lists Zajil has"));
+        return Err(refuse("not newer than the lists Rassala has"));
     }
     if raw.issued_at.len() > 40 || raw.issued_at.chars().any(char::is_control) {
         return Err(refuse("an odd issued_at"));
     }
     if raw.lists.is_empty() || raw.lists.len() > NAMES.len() {
-        return Err(refuse("not the lists Zajil knows"));
+        return Err(refuse("not the lists Rassala knows"));
     }
     let mut lists = Vec::with_capacity(raw.lists.len());
     for list in raw.lists {
         if !NAMES.contains(&list.name.as_str())
             || lists.iter().any(|l: &ListFile| l.name == list.name)
         {
-            return Err(refuse("a list Zajil does not know, or twice"));
+            return Err(refuse("a list Rassala does not know, or twice"));
         }
         // «zajil-lists-<name>-<digits>.txt.gz»: a plain file name on the
         // channel, never a path or another place.

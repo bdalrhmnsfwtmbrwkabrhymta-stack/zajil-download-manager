@@ -254,7 +254,7 @@ fn a_tuned_start_takes_the_name_it_is_given() {
     let downloads = Downloads::new(ears).unwrap();
     let tuning = Tuning {
         name: Some("video.mp4".to_owned()),
-        user_agent: Some("Zajil-test".to_owned()),
+        user_agent: Some("Rassala-test".to_owned()),
         connections: Some(4),
         request_size: Some(64 * 1024),
         ..Tuning::default()
