@@ -5,6 +5,7 @@ import io.github.motalim_ai.zajil.BuildConfig
 import io.github.motalim_ai.zajil.engine.AndroidTools
 import io.github.motalim_ai.zajil.engine.checkAndroidTools
 import io.github.motalim_ai.zajil.update.Https
+import io.github.motalim_ai.zajil.update.ServerUpdate
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -19,8 +20,8 @@ import kotlinx.coroutines.withContext
  * list's SHA-256 when it arrives, and again every time Zajil starts.
  */
 object ToolsUpdate {
-    private const val LIST =
-        "https://github.com/motalim-ai/zajil-download-manager/releases/download/android-channel/tools-android.json"
+    // قائمة الأدوات من السيرفر بس — مش من GitHub.
+    private val LIST: String get() = ServerUpdate.BASE + "/app/android-channel/tools-android.json"
 
     /** The list this APK's yt-dlp counts as (tools/sequence-android.txt): only newer ones count. */
     private val BUILT_IN_SEQUENCE = BuildConfig.TOOLS_SEQUENCE.toULong()
