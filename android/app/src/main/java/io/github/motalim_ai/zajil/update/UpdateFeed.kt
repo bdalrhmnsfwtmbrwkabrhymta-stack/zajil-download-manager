@@ -23,14 +23,12 @@ object UpdateFeed {
      * السيرفر اللي بيرد بنسخة قديمة أو مساوية ما بيمنعش السؤال لـGitHub.
      */
     fun latest(installedCode: Int): Offer? {
-        ServerUpdate.latest()?.let { server ->
-            if (server.versionCode > installedCode) {
-                return Offer(server.versionCode, server.versionName, server.apkUrl, server.sha256)
-            }
-        }
-        val github = ReleaseUpdate.latest() ?: return null
-        if (github.versionCode <= installedCode) return null
-        return Offer(github.versionCode, github.versionName, github.apkUrl, github.sha256)
+        // السيرفر بس (قرار المالك، 2027-01-01): GitHub اتشال من مسار
+        // التحديث خالص — أي مسار عام معناه إن الـAPK مكشوف. السيرفر مش
+        // متاح = مفيش عرض تحديث، والتطبيق بيفتح عادي من غير أي رسالة.
+        val server = ServerUpdate.latest() ?: return null
+        if (server.versionCode <= installedCode) return null
+        return Offer(server.versionCode, server.versionName, server.apkUrl, server.sha256)
     }
 
     /**
