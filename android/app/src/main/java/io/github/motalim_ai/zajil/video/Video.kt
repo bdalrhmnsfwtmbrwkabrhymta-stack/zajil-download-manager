@@ -322,6 +322,9 @@ object VideoPages {
         Regex("^fb\\.watch$") to Regex("^/[\\w-]+"),
         Regex("^(www\\.|m\\.)?tiktok\\.com$") to Regex("^/@[^/]+/video/\\d+"),
         Regex("^(vm|vt)\\.tiktok\\.com$") to Regex("^/[\\w-]+"),
+        // Pinterest: a pin page, or its shared short link.
+        Regex("^(www\\.|m\\.)?pinterest\\.[a-z.]+$") to Regex("^/pin/\\d+"),
+        Regex("^pin\\.it$") to Regex("^/[\\w-]+"),
         Regex("^(www\\.)?vimeo\\.com$") to Regex("^/\\d+"),
         Regex("^(www\\.)?dailymotion\\.com$") to Regex("^/video/"),
         // Snapchat's public Spotlight videos (yt-dlp's SnapchatSpotlight), by
