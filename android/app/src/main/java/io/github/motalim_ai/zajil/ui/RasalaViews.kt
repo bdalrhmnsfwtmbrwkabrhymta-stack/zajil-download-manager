@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import io.github.motalim_ai.zajil.BuildConfig
 import io.github.motalim_ai.zajil.R
 import io.github.motalim_ai.zajil.update.AppUpdate
 import io.github.motalim_ai.zajil.update.UpdateFeed
@@ -98,7 +99,21 @@ fun UpdateOffer(offer: UpdateFeed.Offer, onLater: () -> Unit) {
                             )
                         }
                         busy = false
-                        if (apk != null) AppUpdate.install(context, apk) else failed = true
+                        // فحص الملف قبل ما نفتح المُثبِّت (طلب المالك، 2027-01-01):
+                        // أندرويد بيرفض التثبيت فوق نسخة بنفس الرقم أو بباكدج
+                        // مختلف، والمستخدم بيشوف «مش بيرضى يتثبت» من غير سبب.
+                        // الملف اللي مش نسخة أحدث من نفس التطبيق بيتشال هنا.
+                        val usable = apk != null && withContext(Dispatchers.IO) {
+                            val info = runCatching {
+                                context.packageManager.getPackageArchiveInfo(apk.path, 0)
+                            }.getOrNull()
+                            val ok = info != null &&
+                                info.packageName == context.packageName &&
+                                info.longVersionCode > BuildConfig.VERSION_CODE
+                            if (!ok) apk.delete()
+                            ok
+                        }
+                        if (usable) AppUpdate.install(context, apk!!) else failed = true
                     }
                 },
             )
