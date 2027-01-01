@@ -2,6 +2,16 @@
 <!-- العربية هي لغة زاجِل الأولى (ADR-0012): هذه النصوص الافتراضية، والإنجليزية في values-en. -->
 <resources>
     <string name="app_name">رسالة</string>
+    <string name="site_abdo">التقني عبد الرحمن صفوت</string>
+    <string name="credit_developer">من تطوير عبد الرحمن صفوت عطا</string>
+    <string name="welcome_title">أهلاً بالمطور عبد الرحمن</string>
+    <string name="welcome_body">من تطوير عبد الرحمن صفوت عطا. رسالة بينزّل الفيديوهات والملفات اللي بتفتحها.</string>
+    <string name="welcome_start">يلا نبدأ</string>
+    <string name="update_block_title">استقبل التحديث من المهندس عبد الرحمن صفوت</string>
+    <string name="update_block_body">فيه نسخة أحدث من رسالة. نزّلها عشان تكمّل.</string>
+    <string name="update_block_button">تحديث الآن</string>
+    <string name="update_block_downloading">بينزّل…</string>
+    <string name="update_block_failed">التنزيل ما كمّلش. جرّب تاني.</string>
     <string name="link">رابط التحميل</string>
     <string name="paste">لصق</string>
     <string name="empty">لا تحميلات بعد. شارك رابطًا إلى زاجِل، أو اضغط زر الإضافة «+».</string>
@@ -381,7 +391,6 @@
     <string name="site_instagram">إنستغرام</string>
     <string name="site_tiktok">تيك توك</string>
     <string name="site_snapchat">سناب شات</string>
-    <string name="site_motalim">متعلم</string>
     <plurals name="found_on_page">
         <item quantity="zero">لا فيديو في الصفحة</item>
         <item quantity="one">في الصفحة فيديو</item>
@@ -493,7 +502,7 @@
     <string name="update_now">حدّث الآن</string>
     <string name="preferred_quality">الجودة المفضلة</string>
     <string name="protection_short">الإعلانات والمواقع الضارة في المتصفح</string>
-    <string name="group_about">حول زاجِل</string>
+    <string name="group_about">حول رسالة</string>
     <string name="version">الإصدار</string>
     <!-- The details' segment bars: how many connections still work on the file. -->
     <plurals name="connections_working">
