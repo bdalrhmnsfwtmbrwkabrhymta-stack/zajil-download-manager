@@ -67,8 +67,15 @@ jobs:
         run: |
           set -euo pipefail
           TAG="rassala-test-${{ github.run_number }}"
+          # رقم الإصدار في ملاحظات الإصدار: التطبيق بيقراه من هنا (ReleaseUpdate).
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | tail -1)
+          BADGING=$("$AAPT" dump badging rassala-debug.apk 2>/dev/null | head -1)
+          VC=$(echo "$BADGING" | grep -o "versionCode='[0-9]*'" | tr -dc '0-9')
+          VN=$(echo "$BADGING" | grep -o "versionName='[^']*'" | cut -d"'" -f2)
+          echo "versionCode=$VC versionName=$VN"
+          NOTES=$(printf 'versionCode=%s\nversionName=%s\ncommit=%s\nAPK تجريبي (debug) للاختبار. الاسم: رسالة.' "$VC" "$VN" "${{ github.sha }}")
           gh release create "$TAG" rassala-debug.apk \
             --title "رسالة — نسخة تجريبية ${{ github.run_number }}" \
-            --notes "APK تجريبي (debug) للاختبار. الاسم: رسالة. مبني من ${{ github.sha }}" \
+            --notes "$NOTES" \
             --repo "${{ github.repository }}"
           echo "https://github.com/${{ github.repository }}/releases/tag/$TAG"
