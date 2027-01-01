@@ -117,6 +117,10 @@ fun HomeScreen(
             ZText(stringResource(R.string.tagline), size = 15.sp, color = Z.colors.muted)
         }
         Hero(current, current?.let { speeds[it.id] } ?: 0, actions, onDetails, onNewLink)
+        // تذكير لطيف أثناء التحميل (طلب المستخدم، 2027-01-01): كارت في مساره،
+        // مش فوق أي زرار، وبيختفي أول ما التحميل يخلص أو يتوقف.
+        val prefsNow by center.prefs.prefs.collectAsStateWithLifecycle()
+        DhikrWhileDownloading(prefsNow, active = current != null)
         UpdateCard()
         Tiles(onClipboard = onClipboard, onPlaylists = { onAll(Filter.Playlists) }, onQueues = onQueues, onProtection = onProtection)
         Activity(list, speeds, onAll, onDetails)
