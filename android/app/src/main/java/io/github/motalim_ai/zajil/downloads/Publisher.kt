@@ -16,13 +16,13 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
  * Moves a finished download from the app's own folder to where the user
- * keeps them (ADR-0012, section 4): the public Download/Zajil folder, where
+ * keeps them (ADR-0012, section 4): the public Download/Rassala folder, where
  * the Files app and the gallery see it, or a folder the user chose with
  * Android's folder picker (0.3.0); with «A folder for each type», into its
  * category's folder there.
  */
 object Publisher {
-    private const val FOLDER = "Zajil"
+    private const val FOLDER = "Rassala"
 
     /** Where a finished file went: its content URI and the name it got there. */
     data class Published(val uri: Uri, val name: String)
@@ -31,7 +31,7 @@ object Publisher {
      * Moves [file]; null if it could not be moved. The name may differ: the
      * folder already has one, so it gets "name (1).ext". A chosen folder
      * that can no longer be written (its permission gone) gives way to
-     * Download/Zajil: the file is never lost.
+     * Download/Rassala: the file is never lost.
      */
     suspend fun publish(context: Context, file: File, prefs: Prefs, folder: String? = null): Published? {
         if (!file.isFile) return null
