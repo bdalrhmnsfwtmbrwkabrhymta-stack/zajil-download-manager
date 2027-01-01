@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Zajil</string>
+    <string name="app_name">رسالة</string>
     <string name="link">Download link</string>
     <string name="paste">Paste</string>
     <string name="empty">No downloads yet. Share a link to Zajil, or tap the «+» button.</string>
