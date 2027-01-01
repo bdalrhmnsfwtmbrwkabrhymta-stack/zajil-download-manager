@@ -38,14 +38,6 @@ object UpdatePrefs {
 
     fun setAuto(context: Context, on: Boolean) = prefs(context).edit().putBoolean("auto", on).apply()
 
-    /**
-     * النسخة اللي المستخدم رفضها: مش هنسأله عنها تاني. رقم 0 = مفيش.
-     */
-    fun declined(context: Context) = prefs(context).getInt("declined", 0)
-
-    fun setDeclined(context: Context, versionCode: Int) =
-        prefs(context).edit().putInt("declined", versionCode).apply()
-
     /** True at most once a day, and only if [auto] is on. */
     fun due(context: Context): Boolean {
         if (!auto(context)) return false
