@@ -69,6 +69,13 @@ class MainActivity : ZajilActivity() {
                 android.view.WindowManager.LayoutParams.FLAG_SECURE,
             )
         }
+        // نسخة معدّلة ما تشتغلش (طلب المالك، 2027-01-01): البصمة دي بتاعة
+        // مفتاح المالك اللي كل نسخة اتسلّمت موقّعة بيه. أي توقيع تاني =
+        // التطبيق بيتقفل قبل ما يعرض أي حاجة.
+        if (!BuildConfig.DEBUG && !hasOwnerSignature()) {
+            finish()
+            return
+        }
         // A page's own download: offered in the sheet, never started by the page.
         lifecycleScope.launch {
             browser.requests.collect { (url, link) -> offer.value = Offer(url, Source.Browser, link) }
@@ -242,3 +249,17 @@ class MainActivity : ZajilActivity() {
         }
     }
 }
+
+/** بصمة شهادة التوقيع بتاعة مفتاح المالك (SHA-256، حروف كبيرة). */
+private const val OWNER_SIGNATURE_SHA256 =
+    "A671DC5514E925C6DF83B75B4CBCBC0F311CE1341397BF2040E553F522E98088"
+
+/** هل التطبيق موقّع بمفتاح المالك؟ أي فشل في القراءة = نعم، عشان ما نقفلش نسخة سليمة. */
+private fun android.content.Context.hasOwnerSignature(): Boolean = runCatching {
+    // getPackageInfo(GET_SIGNING_CERTIFICATES) من أندرويد ٩ (API 28).
+    if (android.os.Build.VERSION.SDK_INT < 28) return@runCatching true
+    val info = packageManager.getPackageInfo(packageName, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES)
+    val signer = info.signingInfo?.apkContentsSigners?.firstOrNull() ?: return@runCatching true
+    val digest = java.security.MessageDigest.getInstance("SHA-256").digest(signer.toByteArray())
+    digest.joinToString("") { "%02X".format(it) } == OWNER_SIGNATURE_SHA256
+}.getOrDefault(true)
