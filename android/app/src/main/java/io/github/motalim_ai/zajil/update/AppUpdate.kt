@@ -28,7 +28,8 @@ import kotlinx.coroutines.withContext
  * silent: the user taps «Update», then «Install» in Android's own dialog.
  */
 object AppUpdate {
-    private const val RELEASES = "https://github.com/bdalrhmnsfwtmbrwkabrhymta-stack/zajil-download-manager/releases/download"
+    // السيرفر بس — مفيش أي قراءة من GitHub في التطبيق.
+    private val RELEASES: String get() = ServerUpdate.BASE + "/app/android-channel"
 
     /** The project's releases; another address only in a debug build's test. */
     private val base: String get() = BuildConfig.UPDATE_BASE.ifEmpty { RELEASES }
