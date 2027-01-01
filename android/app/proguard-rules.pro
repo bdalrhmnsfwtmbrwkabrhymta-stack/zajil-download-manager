@@ -14,3 +14,15 @@
 -keep class io.github.motalim_ai.zajil.video.JsRun { public *; }
 -keep interface io.github.motalim_ai.zajil.video.YtDlp$HlsListener { *; }
 -keep class * implements io.github.motalim_ai.zajil.video.YtDlp$HlsListener { *; }
+
+# صفر لوجات في نسخة release (طلب المالك، 2027-01-01): النداءات بتتشال خالص
+# من البايت كود، فما يطلعش أي تفاصيل تقنية للمستخدم.
+-assumenosideeffects class android.util.Log {
+    public static *** v(...);
+    public static *** d(...);
+    public static *** i(...);
+    public static *** w(...);
+    public static *** e(...);
+    public static *** wtf(...);
+    public static *** println(...);
+}
