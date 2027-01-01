@@ -101,6 +101,8 @@ android {
             // project's own address and keys only.
             buildConfigField("String", "UPDATE_BASE", "\"\"")
             buildConfigField("String", "UPDATE_TEST_KEY", "\"\"")
+            // نسخة الإصدار مش قابلة للتنقيح (طلب المالك، 2027-01-01).
+            isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
