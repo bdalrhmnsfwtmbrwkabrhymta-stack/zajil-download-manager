@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,7 +28,10 @@ import io.github.motalim_ai.zajil.ui.ZajilScreen
 import io.github.motalim_ai.zajil.ui.ZajilTheme
 import io.github.motalim_ai.zajil.ui.isDark
 import io.github.motalim_ai.zajil.ui.UpdateOffer
+import io.github.motalim_ai.zajil.ui.AppFontChoice
+import io.github.motalim_ai.zajil.ui.LocalAppFont
 import io.github.motalim_ai.zajil.ui.WelcomeScreen
+import io.github.motalim_ai.zajil.ui.familyFor
 import io.github.motalim_ai.zajil.update.UpdateFeed
 import io.github.motalim_ai.zajil.video.VideoPages
 import kotlinx.coroutines.Dispatchers
@@ -68,6 +72,10 @@ class MainActivity : ZajilActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
             ZajilTheme(prefs.look) {
+                // الخط المختار في الإعدادات بيوصل لكل نص عبر ZText.
+                CompositionLocalProvider(
+                    LocalAppFont provides familyFor(AppFontChoice.fromId(prefs.font)),
+                ) {
                 // نسخة جديدة: عرض اختياري، **مش بوابة** (طلب المالك، 2027-01-01).
                 // مرة واحدة في اليوم على الأكثر، ولو المستخدم قال «لاحقًا» ما
                 // بنسألش عن نفس النسخة تاني. السيرفر الأول وGitHub بعده،
@@ -110,6 +118,7 @@ class MainActivity : ZajilActivity() {
                         UpdatePrefs.setDeclined(this@MainActivity, waiting.versionCode)
                         offered = null
                     }
+                }
                 }
             }
         }
