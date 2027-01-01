@@ -247,7 +247,7 @@ private fun SiteTile(shortcut: Shortcut, icon: ImageBitmap?, color: Color, onOpe
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(Modifier.cardShadow(20.dp)) {
-            if (icon == null && !isMotalim(shortcut.url)) {
+            if (icon == null && !isMotalim(shortcut.url) && !isOwnerChannel(shortcut.url)) {
                 Box(Modifier.size(60.dp).clip(RoundedCornerShape(20.dp)).background(color), contentAlignment = Alignment.Center) {
                     ZText(shortcut.name.take(1).uppercase(), size = 24.sp, weight = FontWeight.Bold, color = Color.White)
                 }
